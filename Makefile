@@ -1,13 +1,21 @@
 # Сайт:    make up     -> http://localhost:8116
 # Админка: make admin  -> http://localhost:8117
 #
-# Для сервера с доменом адреса админки можно переопределить:
-#   make admin ADMIN_API_URL=https://example.ru ADMIN_ORIGINS=https://admin.example.ru
+# Адреса для сервера с доменом задаются в файле .env в корне проекта
+# (пример — .env.example), docker compose читает его сам:
+#   ADMIN_API_URL=https://example.ru            — куда админка шлёт запросы
+#   ADMIN_ORIGINS=https://admin.example.ru      — откуда бэкенд разрешает запросы (CORS)
+# Можно и разово: make all ADMIN_API_URL=... ADMIN_ORIGINS=...
 
 COMPOSE := docker compose
-ADMIN_API_URL ?= http://localhost:8116
-ADMIN_ORIGINS ?= http://localhost:8117,http://127.0.0.1:8117
-export ADMIN_API_URL ADMIN_ORIGINS
+
+# Передаём в compose только явно заданные значения, чтобы не перебить .env
+ifdef ADMIN_API_URL
+export ADMIN_API_URL
+endif
+ifdef ADMIN_ORIGINS
+export ADMIN_ORIGINS
+endif
 
 .PHONY: help up admin all build down restart logs ps migrate backup shell
 
@@ -24,11 +32,13 @@ help:
 	@echo "make backup   — скопировать базу в ./backups"
 
 up:
-	$(COMPOSE) up -d --build proxy
+	$(COMPOSE) up -d --build proxy back front
 	@echo "Сайт: http://localhost:8116"
 
+# Админке нужен бэкенд с актуальным списком разрешённых адресов (ADMIN_ORIGINS),
+# поэтому вместе с ней пересоздаётся и back, если настройки изменились
 admin:
-	$(COMPOSE) --profile admin up -d --build admin
+	$(COMPOSE) --profile admin up -d --build back admin
 	@echo "Админка: http://localhost:8117"
 
 all: up admin

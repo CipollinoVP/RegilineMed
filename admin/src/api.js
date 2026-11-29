@@ -47,7 +47,12 @@ async function request(path, options = {}) {
   try {
     res = await fetch(API_URL + path, options);
   } catch {
-    throw new ApiError("Нет связи с сервером " + API_URL, 0);
+    // Сюда же попадает блокировка CORS: сервер ответил, но браузер не отдал ответ странице
+    throw new ApiError(
+      `Не удалось получить ответ от ${API_URL}. Сервер недоступен или не разрешает запросы ` +
+        `с ${window.location.origin} (проверьте ADMIN_ORIGINS / FRONTEND_ORIGINS на бэкенде).`,
+      0
+    );
   }
   let body = null;
   try {
