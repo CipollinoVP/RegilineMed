@@ -49,7 +49,7 @@ services:
       context: ./admin
       args:
         # Адрес API для браузера администратора
-        VITE_API_URL: ${ADMIN_API_URL:-http://localhost:8116}
+        VITE_API_URL: ${ADMIN_API_URL:-https://vadimcipollino.ru}
     restart: unless-stopped
     ports:
       - "8117:8117"
