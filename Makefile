@@ -9,14 +9,6 @@
 
 COMPOSE := docker compose
 
-# Передаём в compose только явно заданные значения, чтобы не перебить .env
-ifdef ADMIN_API_URL
-export ADMIN_API_URL
-endif
-ifdef ADMIN_ORIGINS
-export ADMIN_ORIGINS
-endif
-
 .PHONY: help up admin all build down restart logs ps migrate backup shell
 
 help:
