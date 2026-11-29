@@ -30,6 +30,12 @@ const contactRows: ContactRow[] = [
     type: "phone",
   },
   {
+    label: "Сервисный инженер",
+    value: "+7 (977) 702-17-25",
+    to: "tel:+79777021725",
+    type: "phone",
+  },
+  {
     label: "Электронная почта",
     value: "sales@ridgelinemed.ru",
     to: "mailto:sales@ridgelinemed.ru",
@@ -84,7 +90,7 @@ export default function Contacts() {
               />
               <div className="text-sm">
                 <span className="block text-muted-foreground font-medium mb-1">
-                  Режим работы отдела поставок:
+                  Режим работы:
                 </span>
                 <span className="block font-medium text-foreground">
                   Ежедневно: 09:00 – 21:00 (МСК)

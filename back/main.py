@@ -27,23 +27,28 @@ from email.utils import formataddr, make_msgid, formatdate
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 
-load_dotenv()
-admin_login = str(os.getenv("ADMIN_NAME"))
-password_hash = str(os.getenv("ADMIN_KEY"))
+load_dotenv(Path(__file__).resolve().parent / ".env")
+admin_login = os.getenv("ADMIN_NAME") or ""
+password_hash = (os.getenv("ADMIN_KEY") or "").lower()
+if not admin_login or not password_hash:
+    logging.getLogger("ridgelinemed").warning(
+        "ADMIN_NAME/ADMIN_KEY не заданы в back/.env — админские ручки будут отвечать 403"
+    )
 
 app = FastAPI()
 
 # Фронт ходит на API с другого origin. Список разрешённых адресов — через запятую в .env
 FRONTEND_ORIGINS = [
     o.strip() for o in os.getenv(
-        "FRONTEND_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+        "FRONTEND_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174"
     ).split(",") if o.strip()
 ]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=FRONTEND_ORIGINS,
     allow_credentials=False,
-    allow_methods=["GET", "POST", "PUT"],
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["Content-Type"],
 )
 
@@ -148,6 +153,8 @@ def get_analyzer(product_id: int):
 
 
 def check_access(login: str, password: str) -> bool:
+    if not admin_login or not password_hash:
+        return False
     if not hmac.compare_digest(login, admin_login):
         return False
     local_password_hash = hashlib.sha256(password.encode("utf-8")).hexdigest()
@@ -197,6 +204,7 @@ def save_photo(photo: UploadFile) -> Path:
 
 @app.post("/api/add_product/")
 def add_product(
+        request: Request,
         login: str = Form(...),
         password: str = Form(...),
         type_product: str = Form(...),
@@ -208,8 +216,9 @@ def add_product(
         ranges: Optional[UploadFile] = File(None),
         tech_characteristics: Optional[UploadFile] = File(None),
     ):
-    if not check_access(login, password):
-        return JSONResponse(content={"error": "No access"}, status_code=403)
+    denied = authorize(request, login, password)
+    if denied:
+        return denied
 
     if type_product not in MODELS:
         return JSONResponse(content={"error": "Unknown type_product"}, status_code=400)
@@ -276,6 +285,7 @@ def delete_photo(path: Optional[str]) -> None:
 
 @app.put("/api/edit_product/{type_product}/{product_id}")
 def edit_product(
+        request: Request,
         type_product: str,
         product_id: int,
         login: str = Form(...),
@@ -294,8 +304,9 @@ def edit_product(
     - photo: новое фото (старое удаляется);
     - csv-файлы: таблица целиком заменяется новой, пустой файл очищает таблицу.
     """
-    if not check_access(login, password):
-        return JSONResponse(content={"error": "No access"}, status_code=403)
+    denied = authorize(request, login, password)
+    if denied:
+        return denied
 
     if type_product not in MODELS:
         return JSONResponse(content={"error": "Unknown type_product"}, status_code=400)
@@ -653,3 +664,93 @@ async def send_mail_for_product(data: ProductMailRequest, request: Request):
         intro="С сайта запрошено коммерческое предложение.",
         rows=rows,
     )
+
+
+# ---------------------------------------------------------------------------
+# Админка: проверка доступа и удаление товара
+# ---------------------------------------------------------------------------
+
+AUTH_FAIL_WINDOW = int(os.getenv("AUTH_FAIL_WINDOW", "600"))   # секунд
+AUTH_FAIL_LIMIT = int(os.getenv("AUTH_FAIL_LIMIT", "10"))      # неудачных попыток с одного IP
+
+
+class FailedLoginLimiter:
+    """Считает только неудачные попытки входа, чтобы нельзя было подбирать пароль."""
+
+    def __init__(self, limit: int, window: int):
+        self.limit = limit
+        self.window = window
+        self.hits: dict[str, deque] = defaultdict(deque)
+        self.lock = threading.Lock()
+
+    def _trim(self, q: deque, now: float) -> None:
+        while q and now - q[0] > self.window:
+            q.popleft()
+
+    def blocked(self, key: str) -> bool:
+        with self.lock:
+            q = self.hits[key]
+            self._trim(q, time.monotonic())
+            return len(q) >= self.limit
+
+    def fail(self, key: str) -> None:
+        with self.lock:
+            now = time.monotonic()
+            q = self.hits[key]
+            self._trim(q, now)
+            q.append(now)
+
+
+auth_limiter = FailedLoginLimiter(AUTH_FAIL_LIMIT, AUTH_FAIL_WINDOW)
+
+
+def authorize(request: Request, login: str, password: str) -> Optional[JSONResponse]:
+    """None — доступ есть, иначе готовый ответ с ошибкой (403 или 429)."""
+    ip = client_ip(request)
+    if auth_limiter.blocked(ip):
+        return JSONResponse(content={"error": "Слишком много неудачных попыток, попробуйте позже"}, status_code=429)
+    if not check_access(login, password):
+        auth_limiter.fail(ip)
+        return JSONResponse(content={"error": "No access"}, status_code=403)
+    return None
+
+
+@app.post("/api/check_access")
+def check_access_handler(request: Request, login: str = Form(...), password: str = Form(...)):
+    denied = authorize(request, login, password)
+    if denied:
+        return denied
+    return JSONResponse(content={"ok": True}, status_code=200)
+
+
+@app.delete("/api/delete_product/{type_product}/{product_id}")
+def delete_product(
+        request: Request,
+        type_product: str,
+        product_id: int,
+        login: str = Form(...),
+        password: str = Form(...),
+    ):
+    denied = authorize(request, login, password)
+    if denied:
+        return denied
+
+    if type_product not in MODELS:
+        return JSONResponse(content={"error": "Unknown type_product"}, status_code=400)
+
+    db = SessionLocal()
+    try:
+        product = db.get(MODELS[type_product], product_id)
+        if product is None:
+            return JSONResponse(content={"error": "Product not found"}, status_code=404)
+        photo = product.photo_path
+        db.delete(product)
+        db.commit()
+        delete_photo(photo)
+        return JSONResponse(content={"id": product_id, "type_product": type_product, "deleted": True}, status_code=200)
+    except Exception:
+        db.rollback()
+        return JSONResponse(content={"error": "Не удалось удалить товар"}, status_code=500)
+    finally:
+        db.close()
+

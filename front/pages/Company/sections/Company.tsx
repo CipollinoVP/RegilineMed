@@ -1,51 +1,92 @@
+import { Microscope, ShieldCheck, Wrench, Network } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import RequestForm from "@/components/common/RequestForm";
+
+const DIRECTIONS = [
+  {
+    Icon: Microscope,
+    title: "Поставка диагностического оборудования и тест-систем",
+    text: "В нашем портфеле — решения для экспресс и лабораторной диагностики: анализаторы и наборы реагентов для определения важнейших биомаркеров (Высокочувствительный тропонин I и тропонин T, D-димер, NT-proBNP, HbA1c, PCT и др.).",
+  },
+  {
+    Icon: ShieldCheck,
+    title: "Партнёрство с ведущими производителями",
+    text: "Работаем с проверенными поставщиками, включая Nanjing Vazyme Medical Technology Co., Ltd., и гарантируем подлинность продукции, полный комплект регистрационных документов и соответствие требованиям регуляторов.",
+  },
+  {
+    Icon: Wrench,
+    title: "Комплексная поддержка на всех этапах",
+    text: "Помогаем не просто приобрести оборудование, а внедрить его в реальные рабочие процессы — от подбора под задачи клиники до обучения персонала и постпродажного сопровождения.",
+  },
+  {
+    Icon: Network,
+    title: "Развитие дилерской сети",
+    text: "Предлагаем прозрачные и выгодные условия сотрудничества, включая возможность эксклюзивного представительства на территории, маркетинговую поддержку и инструменты для планирования продаж.",
+  },
+];
 
 export default function Company() {
   return (
     <section
       id="о-компании"
       data-nav="light"
-      className="relative bg-background text-foreground py-20 lg:py-24 border-b border-border/60 overflow-x-clip"
+      className="relative bg-background text-foreground py-16 md:py-20 lg:py-24 overflow-x-clip"
     >
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-12 items-start">
 
-          {/* Columns 1–6: Narrative & Equipment Photo */}
-          <div className="lg:col-span-6 flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both">
-            {/* Signature Kit: Sand hairline */}
-            <div
-              aria-hidden="true"
-              className="w-12 h-px bg-border mb-[-8px]"
-            />
+          {/* Левая колонка: о компании и направления работы */}
+          <div className="lg:col-span-7 flex flex-col animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both">
+            <div aria-hidden="true" className="w-12 h-px bg-border mb-3" />
+            <p className="text-xs uppercase tracking-[0.08em] font-semibold text-primary mb-2">
+              О компании
+            </p>
+            <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold leading-[1.15] tracking-tight text-foreground">
+              Ridgeline Med
+            </h1>
 
-            <div>
-              <p className="text-xs uppercase tracking-[0.08em] font-semibold text-primary mb-2">
-                О компании
-              </p>
-              {/* Type device Kit: Two-tone headline */}
-              <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-medium leading-[1.2] tracking-tight">
-                <span>Ridgeline Med</span>
-              </h1>
+            <p className="mt-6 max-w-prose text-base sm:text-lg text-foreground/90 leading-relaxed">
+              <span className="font-semibold text-foreground">Ridgeline Med</span> — это поставщик
+              оборудования, реагентов, расходных материалов и услуг в сфере in vitro диагностики
+              для российской системы здравоохранения. Наша компания, расположенная в Москве,
+              использует многолетний профессиональный опыт для тщательного подбора
+              высококачественной продукции со всего мира. Мы предлагаем клиентам полный спектр
+              решений и послепродажного обслуживания по выгодным коммерческим ценам.
+            </p>
+
+            <div className="mt-12 lg:mt-14">
+              <div aria-hidden="true" className="w-12 h-px bg-border mb-3" />
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
+                Ключевые направления работы
+              </h2>
+
+              <ul role="list" className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                {DIRECTIONS.map(({ Icon, title, text }) => (
+                  <li
+                    key={title}
+                    className="flex flex-col rounded-md border border-border/80 bg-card p-5 sm:p-6 shadow-xs"
+                  >
+                    <span className="mb-4 inline-flex size-10 items-center justify-center rounded-md bg-primary/10 text-primary">
+                      <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                    </span>
+                    <h3 className="text-base font-semibold leading-snug tracking-tight text-foreground">
+                      {title}
+                    </h3>
+                    <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                      {text}
+                    </p>
+                  </li>
+                ))}
+              </ul>
             </div>
-
-            <div className="space-y-4 text-base sm:text-lg text-foreground/90 font-normal leading-relaxed">
-              <p>
-                ANALYTE специализируется на комплексном снабжении медицинских учреждений и независимых лабораторий сертифицированными аналитическими системами in vitro диагностики. Мы обеспечиваем бесперебойные поставки приборов, контрольных материалов и оригинальных реагентов от ведущих мировых производителей.
-              </p>
-              <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
-                Наша сервисная инженерная служба гарантирует ввод оборудования в эксплуатацию, регулярное техническое обслуживание и оперативную методическую поддержку специалистов лабораторной службы.
-              </p>
-            </div>
-
           </div>
 
-          {/* Columns 7–12: Crisp White Card with Embedded Inquiry Form */}
-          <div className="lg:col-span-6 animate-in fade-in slide-in-from-bottom-4 duration-500 delay-150 fill-mode-both">
+          {/* Правая колонка: форма обращения, прилипает при прокрутке */}
+          <div className="lg:col-span-5 lg:sticky lg:top-28 animate-in fade-in slide-in-from-bottom-4 duration-500 delay-150 fill-mode-both">
             <Card className="bg-card text-card-foreground border border-border/80 shadow-md rounded-md p-6 sm:p-8">
               <CardContent className="p-0">
                 <div className="mb-6">
-                  <h2 className="text-xl sm:text-2xl font-medium tracking-tight text-foreground">
+                  <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
                     Направить обращение
                   </h2>
                   <p className="mt-1.5 text-sm text-muted-foreground leading-normal">
