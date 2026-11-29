@@ -1,0 +1,19 @@
+# секреты
+.env
+**/.env
+!**/.env.example
+
+# зависимости и сборки
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+
+# данные бэкенда
+back/database
+back/data/
+back/media/
+backups/
+
+.idea/

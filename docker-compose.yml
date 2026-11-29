@@ -1,0 +1,67 @@
+name: ridgelinemed
+
+services:
+  back:
+    build: ./back
+    restart: unless-stopped
+    env_file:
+      - path: ./back/.env
+        required: false
+    environment:
+      # База и фото — в томах, переживают пересборку контейнера
+      DATABASE: sqlite:////app/data/database
+      # Сайт ходит в API через тот же прокси (тот же origin), CORS нужен только админке
+      FRONTEND_ORIGINS: ${ADMIN_ORIGINS:-http://localhost:8117,http://127.0.0.1:8117}
+    volumes:
+      - db_data:/app/data
+      - media_data:/app/media
+    expose:
+      - "1106"
+    networks:
+      - ridgeline
+
+  front:
+    build:
+      context: ./front
+      args:
+        VITE_API_URL: /
+    restart: unless-stopped
+    expose:
+      - "80"
+    networks:
+      - ridgeline
+
+  proxy:
+    build: ./proxy
+    restart: unless-stopped
+    ports:
+      - "8116:8116"
+    depends_on:
+      back:
+        condition: service_healthy
+      front:
+        condition: service_started
+    networks:
+      - ridgeline
+
+  admin:
+    build:
+      context: ./admin
+      args:
+        # Адрес API для браузера администратора
+        VITE_API_URL: ${ADMIN_API_URL:-http://localhost:8116}
+    restart: unless-stopped
+    ports:
+      - "8117:8117"
+    profiles:
+      - admin
+    networks:
+      - ridgeline
+
+networks:
+  ridgeline:
+    name: ridgeline
+
+volumes:
+  db_data:
+  media_data:

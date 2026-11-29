@@ -1,0 +1,18 @@
+/* Text direction for a multilingual site (platform file, refreshed from the
+   template; only the lookup helper lib/i18n.ts imports it, so it loads on
+   multilingual sites alone).
+
+   The helper sets data-text-dir on <html> when the active language reads in
+   the other direction than the main one. Each text block then takes its
+   direction from its own text, so it starts on its own side; `dir` and the
+   layout stay as built (flex and grid order never flip). `div`, `span`, `a`
+   and `button` cover text in flex and grid items, including text placed
+   straight inside a flex container. No `text-align` is set, so centred text
+   stays centred. Inside the base layer, so utilities still win. */
+@layer base {
+  html[data-text-dir] :where(p, h1, h2, h3, h4, h5, h6, li, dt, dd, blockquote,
+      figcaption, caption, label, legend, td, th, summary, div, span, a,
+      button) {
+    unicode-bidi: plaintext;
+  }
+}

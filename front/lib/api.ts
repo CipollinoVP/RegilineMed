@@ -1,0 +1,108 @@
+import axios, { AxiosError } from "axios";
+
+/**
+ * Адрес бэкенда. Задаётся переменной VITE_API_URL в front/.env,
+ * по умолчанию — локальный сервер на порту 1106.
+ */
+export const API_URL: string = (
+  import.meta.env.VITE_API_URL || "http://localhost:1106"
+).replace(/\/+$/, "");
+
+export const api = axios.create({
+  baseURL: API_URL,
+  timeout: 20000,
+  headers: { "Content-Type": "application/json" },
+});
+
+export type ProductType = "analyzer" | "reagent";
+
+/** Строки таблицы: первая строка — заголовок. */
+export type TableData = string[][];
+
+export interface ProductListItem {
+  id: number;
+  type_product: ProductType;
+  name: string;
+  photo: string;
+  announce: string;
+}
+
+export interface ProductDetail {
+  id: number;
+  type_product: ProductType;
+  photo: string;
+  name: string;
+  announce: string;
+  short_description: string;
+  register_number: string;
+  description: string;
+  principle?: string;
+  preferences: TableData;
+  characteristics: TableData;
+  tasks: TableData;
+  ranges?: TableData;
+  tech_characteristics?: TableData;
+}
+
+/** Полный адрес фото товара (бэкенд хранит относительный путь media/...). */
+export function mediaUrl(path?: string | null): string {
+  if (!path) return "";
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${API_URL}/${path.replace(/^\/+/, "")}`;
+}
+
+/** Ссылка на страницу товара. */
+export function productUrl(type: ProductType, id: number): string {
+  return `/страница-товара?type=${type}&id=${id}`;
+}
+
+export async function getProducts(): Promise<ProductListItem[]> {
+  const { data } = await api.get<ProductListItem[]>("/api/get_products/all");
+  return Array.isArray(data) ? data : [];
+}
+
+export async function getProduct(type: ProductType, id: number): Promise<ProductDetail> {
+  const { data } = await api.get<ProductDetail>(`/api/get_product/${type}/${id}`);
+  return data;
+}
+
+export type MailSource = "main" | "contacts" | "product";
+
+export interface MailPayload {
+  name: string;
+  phone: string;
+  email?: string;
+  organization?: string;
+  commentary?: string;
+  product?: string;
+  /** Скрытое поле-ловушка для ботов, у людей всегда пустое. */
+  website?: string;
+}
+
+export async function sendMail(source: MailSource, payload: MailPayload): Promise<void> {
+  await api.post(`/api/send_mail_from_${source}`, payload);
+}
+
+/** Понятный текст ошибки для пользователя. */
+export function errorMessage(err: unknown): string {
+  const e = err as AxiosError<any>;
+  const status = e?.response?.status;
+  if (status === 429) return "Слишком много заявок. Пожалуйста, попробуйте позже.";
+  if (status === 422) {
+    const detail = e.response?.data?.detail;
+    const loc: string | undefined = Array.isArray(detail) ? detail[0]?.loc?.slice(-1)[0] : undefined;
+    const fields: Record<string, string> = {
+      name: "имя",
+      phone: "телефон",
+      email: "email",
+      organization: "организацию",
+      commentary: "комментарий",
+    };
+    return loc && fields[loc]
+      ? `Проверьте поле «${fields[loc]}».`
+      : "Проверьте правильность заполнения полей.";
+  }
+  if (typeof e?.response?.data?.error === "string") return e.response.data.error;
+  if (!e?.response) return "Нет связи с сервером. Проверьте подключение и попробуйте ещё раз.";
+  return "Не удалось отправить заявку. Пожалуйста, попробуйте позже.";
+}

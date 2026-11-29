@@ -1,0 +1,253 @@
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { AlertCircle, Loader2 } from "lucide-react";
+import { AspectRatio } from "@/components/ui/aspect-ratio";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Link } from "@/components/common/Link";
+import RequestForm from "@/components/common/RequestForm";
+import {
+  getProduct,
+  mediaUrl,
+  type ProductDetail as ProductData,
+  type ProductType,
+  type TableData,
+} from "@/lib/api";
+
+interface ProductDetailProps {
+  className?: string;
+}
+
+function DataTable({ title, rows }: { title: string; rows?: TableData }) {
+  if (!rows || rows.length === 0) return null;
+  const [header, ...body] = rows;
+  // Таблица из одной строки — показываем её как данные без заголовка
+  const hasHeader = body.length > 0;
+  const bodyRows = hasHeader ? body : rows;
+
+  return (
+    <section className="mt-12">
+      <div aria-hidden="true" className="w-12 h-[1px] bg-border mb-3" />
+      <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground mb-5">{title}</h2>
+      <div className="overflow-x-auto rounded-md border border-border bg-card">
+        <table className="w-full text-sm">
+          {hasHeader && (
+            <thead className="bg-muted/60">
+              <tr>
+                {header.map((cell, i) => (
+                  <th key={i} scope="col" className="px-4 py-3 text-left font-semibold text-foreground align-top">
+                    {cell}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+          )}
+          <tbody className="divide-y divide-border/60">
+            {bodyRows.map((row, r) => (
+              <tr key={r}>
+                {row.map((cell, c) => (
+                  <td
+                    key={c}
+                    className={`px-4 py-3 align-top ${c === 0 ? "text-muted-foreground font-medium" : "text-foreground"}`}
+                  >
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+function TextBlock({ title, text }: { title: string; text?: string }) {
+  if (!text) return null;
+  return (
+    <section className="mt-12">
+      <div aria-hidden="true" className="w-12 h-[1px] bg-border mb-3" />
+      <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground mb-4">{title}</h2>
+      <p className="text-base text-muted-foreground leading-relaxed whitespace-pre-line max-w-prose">{text}</p>
+    </section>
+  );
+}
+
+function parseType(value: string | null): ProductType | null {
+  return value === "analyzer" || value === "reagent" ? value : null;
+}
+
+export default function ProductDetail({ className }: ProductDetailProps) {
+  const [searchParams] = useSearchParams();
+  const type = parseType(searchParams.get("type"));
+  const idParam = Number(searchParams.get("id"));
+  const id = Number.isInteger(idParam) && idParam > 0 ? idParam : null;
+
+  const [product, setProduct] = useState<ProductData | null>(null);
+  const [status, setStatus] = useState<"loading" | "ok" | "notfound" | "error">("loading");
+  const [reloadKey, setReloadKey] = useState(0);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!type || !id) {
+      setStatus("notfound");
+      return;
+    }
+    let cancelled = false;
+    setStatus("loading");
+    getProduct(type, id)
+      .then((data) => {
+        if (cancelled) return;
+        setProduct(data);
+        setStatus("ok");
+        document.title = `${data.name} — Ridgeline Med`;
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setStatus(err?.response?.status === 404 ? "notfound" : "error");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [type, id, reloadKey]);
+
+  const wrapper = `relative w-full bg-muted text-foreground py-16 sm:py-20 lg:py-24 overflow-x-clip ${className || ""}`;
+
+  if (status === "loading") {
+    return (
+      <section id="товар" className={wrapper}>
+        <div className="flex items-center justify-center gap-3 text-muted-foreground py-20">
+          <Loader2 className="size-6 animate-spin text-primary" aria-hidden="true" />
+          <span className="text-sm">Загрузка товара...</span>
+        </div>
+      </section>
+    );
+  }
+
+  if (status !== "ok" || !product) {
+    return (
+      <section id="товар" className={wrapper}>
+        <div className="mx-auto max-w-xl px-4 py-16 flex flex-col items-center text-center gap-4">
+          <AlertCircle className="size-8 text-destructive" aria-hidden="true" />
+          <p className="text-base text-muted-foreground">
+            {status === "notfound" ? "Товар не найден." : "Не удалось загрузить товар."}
+          </p>
+          <div className="flex gap-3">
+            {status === "error" && (
+              <Button variant="outline" onClick={() => setReloadKey((k) => k + 1)}>
+                Повторить попытку
+              </Button>
+            )}
+            <Button asChild>
+              <Link to="/наша-продукция">В каталог</Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const isAnalyzer = product.type_product === "analyzer";
+
+  return (
+    <section id="товар" data-nav="light" className={wrapper}>
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {product.photo && (
+            <div className="lg:col-span-7">
+              <div className="bg-card rounded-md border border-border p-2 sm:p-4 shadow-sm">
+                <AspectRatio ratio={4 / 3} className="overflow-hidden rounded-sm bg-background">
+                  <img
+                    src={mediaUrl(product.photo)}
+                    alt={product.name}
+                    decoding="async"
+                    className="h-full w-full object-contain"
+                  />
+                </AspectRatio>
+              </div>
+            </div>
+          )}
+
+          <div className={`${product.photo ? "lg:col-span-5" : "lg:col-span-12"} flex flex-col`}>
+            <Card className="bg-card text-card-foreground border-border shadow-sm p-6 sm:p-8">
+              <CardContent className="p-0 flex flex-col">
+                <div aria-hidden="true" className="w-12 h-[1px] bg-border mb-3" />
+
+                <span className="text-xs uppercase tracking-[0.08em] font-semibold text-muted-foreground mb-2">
+                  {isAnalyzer ? "Анализатор" : "Реагент"}
+                </span>
+
+                <h1 className="text-2xl sm:text-3xl lg:text-[2rem] font-semibold tracking-tight text-balance leading-tight mb-4">
+                  {product.name}
+                </h1>
+
+                {product.announce && (
+                  <p className="text-base text-foreground/90 leading-relaxed mb-3">{product.announce}</p>
+                )}
+
+                {product.short_description && (
+                  <p className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-6 whitespace-pre-line">
+                    {product.short_description}
+                  </p>
+                )}
+
+                {product.register_number && (
+                  <dl className="border-t border-border/80 pt-4 mb-8 text-sm flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4">
+                    <dt className="text-muted-foreground font-medium">Регистрационное удостоверение</dt>
+                    <dd className="text-foreground sm:text-right">{product.register_number}</dd>
+                  </dl>
+                )}
+
+                <Button
+                  onClick={() => setIsModalOpen(true)}
+                  className="w-full sm:w-auto self-start px-8 py-3 text-sm font-medium rounded-md shadow-xs"
+                >
+                  Запросить КП
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        <TextBlock title="Описание" text={product.description} />
+        {!isAnalyzer && <TextBlock title="Принцип метода" text={product.principle} />}
+        <DataTable title="Ключевые преимущества" rows={product.preferences} />
+        <DataTable title="Характеристики" rows={product.characteristics} />
+        <DataTable title="Решаемые задачи" rows={product.tasks} />
+        {isAnalyzer && <DataTable title="Диапазоны" rows={product.ranges} />}
+        {isAnalyzer && <DataTable title="Технические характеристики" rows={product.tech_characteristics} />}
+      </div>
+
+      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg bg-card text-card-foreground border-border">
+          <DialogHeader className="text-left">
+            <DialogTitle className="text-xl font-semibold text-foreground">
+              Запрос коммерческого предложения
+            </DialogTitle>
+            <DialogDescription className="text-sm text-muted-foreground">
+              Заполните контактные данные организации для расчета стоимости и условий поставки.
+            </DialogDescription>
+          </DialogHeader>
+          <RequestForm
+            source="product"
+            idPrefix="product-quote"
+            product={product.name}
+            withOrganization
+            organizationRequired
+            commentaryLabel="Требуемая комплектация и стартовый набор реагентов"
+            commentaryPlaceholder="Укажите ожидаемый объем тестов и требуемые аналитические панели..."
+            successText="Спасибо! Коммерческое предложение будет подготовлено и направлено вам."
+            onClose={() => setIsModalOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+}
