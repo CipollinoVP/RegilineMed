@@ -11,7 +11,6 @@ services:
       # База и фото — в томах, переживают пересборку контейнера
       DATABASE: sqlite:////app/data/database
       # Сайт ходит в API через тот же прокси (тот же origin), CORS нужен только админке
-      FRONTEND_ORIGINS: ${ADMIN_ORIGINS:-http://localhost:8117,http://127.0.0.1:8117}
     volumes:
       - db_data:/app/data
       - media_data:/app/media
