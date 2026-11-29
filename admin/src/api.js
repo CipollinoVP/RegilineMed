@@ -1,6 +1,6 @@
 // Работа с бэкендом. Логин и пароль передаются в каждом изменяющем запросе.
 
-export const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:1106").replace(/\/+$/, "");
+export const API_URL = (import.meta.env.VITE_API_URL || "https://vadimcipollino.ru").replace(/\/+$/, "");
 
 export const TEXT_FIELDS = {
   analyzer: ["name", "announce", "short_description", "register_number", "description"],
