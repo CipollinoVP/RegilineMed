@@ -27,15 +27,56 @@ interface ProductDetailProps {
 
 function DataTable({ title, rows }: { title: string; rows?: TableData }) {
   if (!rows || rows.length === 0) return null;
-  const [header, ...body] = rows;
+
+  // Строки, где во всех ячейках один и тот же текст, сводим в одну ячейку
+  const normalized = rows
+    .map((row) => {
+      const cells = row.map((c) => String(c ?? "").trim());
+      const filled = cells.filter(Boolean);
+      return filled.length > 1 && filled.every((c) => c === filled[0]) ? [filled[0]] : cells;
+    })
+    .filter((row) => row.some(Boolean));
+  if (normalized.length === 0) return null;
+
+  const width = Math.max(...normalized.map((r) => r.filter(Boolean).length));
+
+  const heading = (
+    <>
+      <div aria-hidden="true" className="w-12 h-[1px] bg-border mb-3" />
+      <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground mb-5">{title}</h2>
+    </>
+  );
+
+  // Одна колонка — это просто перечень: выводим нумерованным списком.
+  // Первая строка — заголовок таблицы, он дублирует название раздела, поэтому его пропускаем.
+  if (width <= 1) {
+    const items = (normalized.length > 1 ? normalized.slice(1) : normalized)
+      .map((row) => row.find(Boolean) || "")
+      .filter(Boolean);
+    if (items.length === 0) return null;
+    return (
+      <section className="mt-12">
+        {heading}
+        <ol className="max-w-prose space-y-3 rounded-md border border-border bg-card p-5 sm:p-6 text-base text-foreground">
+          {items.map((item, i) => (
+            <li key={i} className="flex gap-3 leading-relaxed">
+              <span className="shrink-0 min-w-6 text-right font-semibold text-primary tabular-nums">{i + 1}.</span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    );
+  }
+
+  const [header, ...body] = normalized;
   // Таблица из одной строки — показываем её как данные без заголовка
   const hasHeader = body.length > 0;
-  const bodyRows = hasHeader ? body : rows;
+  const bodyRows = hasHeader ? body : normalized;
 
   return (
     <section className="mt-12">
-      <div aria-hidden="true" className="w-12 h-[1px] bg-border mb-3" />
-      <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground mb-5">{title}</h2>
+      {heading}
       <div className="overflow-x-auto rounded-md border border-border bg-card">
         <table className="w-full text-sm">
           {hasHeader && (
@@ -52,14 +93,20 @@ function DataTable({ title, rows }: { title: string; rows?: TableData }) {
           <tbody className="divide-y divide-border/60">
             {bodyRows.map((row, r) => (
               <tr key={r}>
-                {row.map((cell, c) => (
-                  <td
-                    key={c}
-                    className={`px-4 py-3 align-top ${c === 0 ? "text-muted-foreground font-medium" : "text-foreground"}`}
-                  >
-                    {cell}
+                {row.length === 1 && width > 1 ? (
+                  <td colSpan={width} className="px-4 py-3 align-top text-foreground">
+                    {row[0]}
                   </td>
-                ))}
+                ) : (
+                  row.map((cell, c) => (
+                    <td
+                      key={c}
+                      className={`px-4 py-3 align-top ${c === 0 ? "text-muted-foreground font-medium" : "text-foreground"}`}
+                    >
+                      {cell}
+                    </td>
+                  ))
+                )}
               </tr>
             ))}
           </tbody>
