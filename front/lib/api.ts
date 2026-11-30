@@ -31,6 +31,10 @@ export interface ProductDetail {
   id: number;
   type_product: ProductType;
   photo: string;
+  /** Дополнительные фото (пути media/...), в порядке показа. */
+  add_photo: string[];
+  /** Ссылка на плеер Yandex Cloud Video или null. */
+  video: string | null;
   name: string;
   announce: string;
   short_description: string;
@@ -49,6 +53,20 @@ export function mediaUrl(path?: string | null): string {
   if (!path) return "";
   if (/^https?:\/\//i.test(path)) return path;
   return `${API_URL}/${path.replace(/^\/+/, "")}`;
+}
+
+const VIDEO_HOST = "runtime.video.cloud.yandex.net";
+
+/** Ссылка на плеер Yandex Cloud Video, если она корректна, иначе null. */
+export function safeVideoUrl(url?: string | null): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    if (u.protocol !== "https:" || u.hostname !== VIDEO_HOST || !u.pathname.startsWith("/player/")) return null;
+    return u.toString();
+  } catch {
+    return null;
+  }
 }
 
 /** Ссылка на страницу товара. */

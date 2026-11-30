@@ -1,3 +1,5 @@
+from typing import Optional
+
 from sqlalchemy import String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -19,6 +21,10 @@ class Analyzer(Base):
     tasks: Mapped[str] = mapped_column(Text)
     ranges: Mapped[str] = mapped_column(Text)
     tech_characteristics: Mapped[str] = mapped_column(Text)
+    # Ссылка на плеер Yandex Cloud Video (https://runtime.video.cloud.yandex.net/player/...)
+    video: Mapped[Optional[str]] = mapped_column(String(1023), nullable=True)
+    # JSON-список путей к дополнительным фото: ["media/....webp", ...]
+    add_photo: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
 class Reagent(Base):
     __tablename__ = "reagent"
@@ -34,3 +40,7 @@ class Reagent(Base):
     characteristics: Mapped[str] = mapped_column(Text)
     principle: Mapped[str] = mapped_column(Text)
     tasks: Mapped[str] = mapped_column(Text)
+    # Ссылка на плеер Yandex Cloud Video (https://runtime.video.cloud.yandex.net/player/...)
+    video: Mapped[Optional[str]] = mapped_column(String(1023), nullable=True)
+    # JSON-список путей к дополнительным фото: ["media/....webp", ...]
+    add_photo: Mapped[Optional[str]] = mapped_column(Text, nullable=True)

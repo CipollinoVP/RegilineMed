@@ -22,6 +22,7 @@ import logging
 import threading
 from collections import defaultdict, deque
 from html import escape
+from urllib.parse import urlsplit, urlunsplit
 import aiosmtplib
 from email.utils import formataddr, make_msgid, formatdate
 from email.mime.text import MIMEText
@@ -118,11 +119,28 @@ def parse_json_field(value: Optional[str]) -> list:
         return []
 
 
+def parse_photo_list(value: Optional[str]) -> list[str]:
+    """add_photo хранится json-списком путей; всё некорректное отбрасываем."""
+    if not value:
+        return []
+    try:
+        data = json.loads(value)
+    except json.JSONDecodeError:
+        return []
+    return [p for p in data if isinstance(p, str) and p] if isinstance(data, list) else []
+
+
+def dump_photo_list(paths: list[str]) -> Optional[str]:
+    return json.dumps(paths, ensure_ascii=False) if paths else None
+
+
 def product_detail(product, type_product: str) -> dict:
     result = {
         "id": product.id,
         "type_product": type_product,
         "photo": product.photo_path,
+        "add_photo": parse_photo_list(product.add_photo),
+        "video": product.video or None,
     }
     for field in TEXT_FIELDS[type_product]:
         result[field] = getattr(product, field)
@@ -202,6 +220,63 @@ def save_photo(photo: UploadFile) -> Path:
     return photo_path
 
 
+# --- Видео: только плеер Yandex Cloud Video -----------------------------------
+
+VIDEO_HOST = "runtime.video.cloud.yandex.net"
+IFRAME_SRC_RE = re.compile(r"""<iframe[^>]*\ssrc\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
+MAX_ADD_PHOTOS = int(os.getenv("MAX_ADD_PHOTOS", "30"))
+
+
+def normalize_video(value) -> Optional[str]:
+    """
+    Пустое значение -> None. Принимает ссылку на плеер или целиком код iframe
+    из консоли Cloud Video (ссылка достаётся из src). Ссылка попадает в src
+    iframe на сайте, поэтому пускаем только https://runtime.video.cloud.yandex.net/player/...
+    """
+    if value is None:
+        return None
+    value = str(value).strip()
+    if not value:
+        return None
+    m = IFRAME_SRC_RE.search(value)
+    if m:
+        value = m.group(1).strip()
+    value = value.replace("&amp;", "&")
+    try:
+        url = urlsplit(value)
+    except ValueError:
+        raise BadRequest("Некорректная ссылка на видео")
+    if (
+        url.scheme != "https"
+        or (url.hostname or "").lower() != VIDEO_HOST
+        or url.port not in (None, 443)
+        or url.username or url.password
+        or not url.path.startswith("/player/")
+        or len(value) > 1000
+    ):
+        raise BadRequest(
+            f"Ссылка на видео должна вести на плеер Yandex Cloud Video: https://{VIDEO_HOST}/player/..."
+        )
+    return urlunsplit(("https", VIDEO_HOST, url.path, url.query, ""))
+
+
+def real_files(files: Optional[list[UploadFile]]) -> list[UploadFile]:
+    return [f for f in (files or []) if f is not None and f.filename]
+
+
+def save_photos(files: list[UploadFile]) -> list[Path]:
+    """Сохраняет все фото; если какое-то не подошло — удаляет уже сохранённые."""
+    saved: list[Path] = []
+    try:
+        for f in files:
+            saved.append(save_photo(f))
+    except Exception:
+        for path in saved:
+            path.unlink(missing_ok=True)
+        raise
+    return saved
+
+
 @app.post("/api/add_product/")
 def add_product(
         request: Request,
@@ -210,12 +285,18 @@ def add_product(
         type_product: str = Form(...),
         data: str = Form(...),
         photo: UploadFile = File(...),
+        add_photos: Optional[list[UploadFile]] = File(None),
         preferences: Optional[UploadFile] = File(None),
         characteristics: Optional[UploadFile] = File(None),
         tasks: Optional[UploadFile] = File(None),
         ranges: Optional[UploadFile] = File(None),
         tech_characteristics: Optional[UploadFile] = File(None),
     ):
+    """
+    - data: json с текстовыми полями и необязательным "video";
+    - photo: титульное фото;
+    - add_photos: любое количество дополнительных фото (поле повторяется).
+    """
     denied = authorize(request, login, password)
     if denied:
         return denied
@@ -230,6 +311,7 @@ def add_product(
         "ranges": ranges,
         "tech_characteristics": tech_characteristics,
     }
+    extra_files = real_files(add_photos)
 
     try:
         try:
@@ -245,9 +327,13 @@ def add_product(
             fields[field] = str(value).strip()
         if not fields["name"]:
             raise BadRequest("Поле name обязательно")
+        fields["video"] = normalize_video(data_lib.get("video"))
 
         for field in CSV_FIELDS[type_product]:
             fields[field] = csv_to_json(csv_files[field], field)
+
+        if len(extra_files) > MAX_ADD_PHOTOS:
+            raise BadRequest(f"Не больше {MAX_ADD_PHOTOS} дополнительных фото")
     except BadRequest as e:
         return JSONResponse(content={"error": str(e)}, status_code=400)
 
@@ -255,24 +341,34 @@ def add_product(
         photo_path = save_photo(photo)
     except BadRequest as e:
         return JSONResponse(content={"error": str(e)}, status_code=400)
+    try:
+        extra_paths = save_photos(extra_files)
+    except BadRequest as e:
+        photo_path.unlink(missing_ok=True)
+        return JSONResponse(content={"error": f"Дополнительное фото: {e}"}, status_code=400)
 
     db = SessionLocal()
     try:
-        product = MODELS[type_product](photo_path=photo_path.as_posix(), **fields)
+        product = MODELS[type_product](
+            photo_path=photo_path.as_posix(),
+            add_photo=dump_photo_list([p.as_posix() for p in extra_paths]),
+            **fields,
+        )
         db.add(product)
         db.commit()
         db.refresh(product)
         return JSONResponse(content={"id": product.id, "type_product": type_product}, status_code=201)
     except Exception:
         db.rollback()
-        photo_path.unlink(missing_ok=True)
+        for path in [photo_path, *extra_paths]:
+            path.unlink(missing_ok=True)
         return JSONResponse(content={"error": "Не удалось сохранить товар"}, status_code=500)
     finally:
         db.close()
 
 
 def delete_photo(path: Optional[str]) -> None:
-    """Удаляет старое фото, только если оно лежит в папке media."""
+    """Удаляет фото, только если оно лежит в папке media."""
     if not path:
         return
     try:
@@ -280,7 +376,7 @@ def delete_photo(path: Optional[str]) -> None:
         if file.parent == UPLOAD_DIR.resolve():
             file.unlink(missing_ok=True)
     except OSError:
-        logging.getLogger("ridgelinemed").warning("Не удалось удалить старое фото %s", path)
+        logging.getLogger("ridgelinemed").warning("Не удалось удалить фото %s", path)
 
 
 @app.put("/api/edit_product/{type_product}/{product_id}")
@@ -292,6 +388,8 @@ def edit_product(
         password: str = Form(...),
         data: Optional[str] = Form(None),
         photo: Optional[UploadFile] = File(None),
+        add_photo_keep: Optional[str] = Form(None),
+        add_photos: Optional[list[UploadFile]] = File(None),
         preferences: Optional[UploadFile] = File(None),
         characteristics: Optional[UploadFile] = File(None),
         tasks: Optional[UploadFile] = File(None),
@@ -300,8 +398,11 @@ def edit_product(
     ):
     """
     Частичное редактирование товара. Меняется только то, что передано:
-    - data: json с любыми текстовыми полями товара;
-    - photo: новое фото (старое удаляется);
+    - data: json с любыми текстовыми полями товара и "video" (null или "" — убрать видео);
+    - photo: новое титульное фото (старое удаляется);
+    - add_photo_keep: json-список уже загруженных доп. фото, которые нужно оставить,
+      в нужном порядке; не вошедшие удаляются. Не передан — оставить все как есть;
+    - add_photos: новые доп. фото, добавляются в конец списка;
     - csv-файлы: таблица целиком заменяется новой, пустой файл очищает таблицу.
     """
     denied = authorize(request, login, password)
@@ -318,8 +419,10 @@ def edit_product(
         "ranges": ranges,
         "tech_characteristics": tech_characteristics,
     }
+    extra_files = real_files(add_photos)
 
     updates = {}
+    keep: Optional[list[str]] = None
     try:
         if data is not None and data.strip():
             try:
@@ -329,14 +432,25 @@ def edit_product(
             if not isinstance(data_lib, dict):
                 raise BadRequest("Поле data должно быть json-объектом")
 
-            unknown = set(data_lib) - set(TEXT_FIELDS[type_product])
+            unknown = set(data_lib) - set(TEXT_FIELDS[type_product]) - {"video"}
             if unknown:
                 raise BadRequest(f"Неизвестные поля для {type_product}: {', '.join(sorted(unknown))}")
 
             for field, value in data_lib.items():
-                updates[field] = "" if value is None else str(value).strip()
+                if field == "video":
+                    updates["video"] = normalize_video(value)
+                else:
+                    updates[field] = "" if value is None else str(value).strip()
             if "name" in updates and not updates["name"]:
                 raise BadRequest("Поле name не может быть пустым")
+
+        if add_photo_keep is not None:
+            try:
+                keep = json.loads(add_photo_keep) if add_photo_keep.strip() else []
+            except json.JSONDecodeError:
+                raise BadRequest("Поле add_photo_keep не является корректным json")
+            if not isinstance(keep, list) or not all(isinstance(p, str) for p in keep):
+                raise BadRequest("add_photo_keep должен быть списком путей")
 
         for field, file in csv_files.items():
             if file is None or not file.filename:
@@ -348,21 +462,35 @@ def edit_product(
         return JSONResponse(content={"error": str(e)}, status_code=400)
 
     has_photo = photo is not None and bool(photo.filename)
-    if not updates and not has_photo:
+    if not updates and not has_photo and keep is None and not extra_files:
         return JSONResponse(content={"error": "Нечего менять"}, status_code=400)
 
     db = SessionLocal()
     new_photo_path: Optional[Path] = None
+    new_extra: list[Path] = []
     try:
         product = db.get(MODELS[type_product], product_id)
         if product is None:
             return JSONResponse(content={"error": "Product not found"}, status_code=404)
 
-        if has_photo:
-            try:
+        current_extra = parse_photo_list(product.add_photo)
+        changed_extra = keep is not None or bool(extra_files)
+        if changed_extra:
+            # оставить можно только то, что действительно принадлежит товару
+            kept = current_extra if keep is None else list(dict.fromkeys(p for p in keep if p in current_extra))
+            if len(kept) + len(extra_files) > MAX_ADD_PHOTOS:
+                return JSONResponse(
+                    content={"error": f"Не больше {MAX_ADD_PHOTOS} дополнительных фото"}, status_code=400
+                )
+
+        try:
+            if has_photo:
                 new_photo_path = save_photo(photo)
-            except BadRequest as e:
-                return JSONResponse(content={"error": str(e)}, status_code=400)
+            new_extra = save_photos(extra_files)
+        except BadRequest as e:
+            if new_photo_path is not None:
+                new_photo_path.unlink(missing_ok=True)
+            return JSONResponse(content={"error": str(e)}, status_code=400)
 
         old_photo = product.photo_path
         for field, value in updates.items():
@@ -370,20 +498,30 @@ def edit_product(
         if new_photo_path is not None:
             product.photo_path = new_photo_path.as_posix()
 
+        removed_extra: list[str] = []
+        if changed_extra:
+            final_extra = kept + [p.as_posix() for p in new_extra]
+            removed_extra = [p for p in current_extra if p not in final_extra]
+            product.add_photo = dump_photo_list(final_extra)
+
         db.commit()
 
         if new_photo_path is not None and old_photo != product.photo_path:
             delete_photo(old_photo)
+        for path in removed_extra:
+            delete_photo(path)
 
-        changed = sorted(updates) + (["photo"] if new_photo_path is not None else [])
+        changed = sorted(updates) + (["photo"] if new_photo_path is not None else []) + (
+            ["add_photo"] if changed_extra else []
+        )
         return JSONResponse(
             content={"id": product.id, "type_product": type_product, "updated": changed},
             status_code=200,
         )
     except Exception:
         db.rollback()
-        if new_photo_path is not None:
-            new_photo_path.unlink(missing_ok=True)
+        for path in ([new_photo_path] if new_photo_path else []) + new_extra:
+            path.unlink(missing_ok=True)
         return JSONResponse(content={"error": "Не удалось сохранить изменения"}, status_code=500)
     finally:
         db.close()
@@ -743,10 +881,11 @@ def delete_product(
         product = db.get(MODELS[type_product], product_id)
         if product is None:
             return JSONResponse(content={"error": "Product not found"}, status_code=404)
-        photo = product.photo_path
+        photos = [product.photo_path, *parse_photo_list(product.add_photo)]
         db.delete(product)
         db.commit()
-        delete_photo(photo)
+        for path in photos:
+            delete_photo(path)
         return JSONResponse(content={"id": product_id, "type_product": type_product, "deleted": True}, status_code=200)
     except Exception:
         db.rollback()

@@ -119,7 +119,7 @@ export default function Consultation() {
               {/* Collapsed state prompt */}
               {!isOpen && (
                 <div className="pt-6 text-sm text-muted-foreground flex items-center justify-between">
-                  <span>Консультация инженера-методиста и предварительный расчет конфигурации</span>
+                  <span>Консультация специалиста/span>
                   <Button
                     type="button"
                     variant="link"

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AlertCircle, Loader2 } from "lucide-react";
-import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -13,9 +12,11 @@ import {
 } from "@/components/ui/dialog";
 import { Link } from "@/components/common/Link";
 import RequestForm from "@/components/common/RequestForm";
+import ProductGallery from "@/components/common/ProductGallery";
 import {
   getProduct,
   mediaUrl,
+  safeVideoUrl,
   type ProductDetail as ProductData,
   type ProductType,
   type TableData,
@@ -116,6 +117,31 @@ function DataTable({ title, rows }: { title: string; rows?: TableData }) {
   );
 }
 
+function VideoBlock({ title, src, productName }: { title: string; src: string; productName: string }) {
+  return (
+    <section className="mt-12">
+      <div aria-hidden="true" className="w-12 h-[1px] bg-border mb-3" />
+      <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground mb-5">{title}</h2>
+      <div className="max-w-4xl overflow-hidden rounded-md border border-border bg-black shadow-sm">
+        <div className="relative aspect-video">
+          {/* Код вставки плеера Yandex Cloud Video */}
+          <iframe
+            src={src}
+            title={`${title}: ${productName}`}
+            className="absolute inset-0 h-full w-full"
+            frameBorder={0}
+            scrolling="no"
+            allowFullScreen
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allow="autoplay; fullscreen; encrypted-media; accelerometer; gyroscope; picture-in-picture; clipboard-write; web-share; screen-wake-lock"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function TextBlock({ title, text }: { title: string; text?: string }) {
   if (!text) return null;
   return (
@@ -202,27 +228,21 @@ export default function ProductDetail({ className }: ProductDetailProps) {
   }
 
   const isAnalyzer = product.type_product === "analyzer";
+  // Титульное фото первым, затем дополнительные (без повторов)
+  const images = [...new Set([product.photo, ...(product.add_photo || [])].filter(Boolean))].map((p) => mediaUrl(p));
+  const videoUrl = safeVideoUrl(product.video);
 
   return (
     <section id="товар" data-nav="light" className={wrapper}>
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {product.photo && (
+          {images.length > 0 && (
             <div className="lg:col-span-7">
-              <div className="bg-card rounded-md border border-border p-2 sm:p-4 shadow-sm">
-                <AspectRatio ratio={4 / 3} className="overflow-hidden rounded-sm bg-background">
-                  <img
-                    src={mediaUrl(product.photo)}
-                    alt={product.name}
-                    decoding="async"
-                    className="h-full w-full object-contain"
-                  />
-                </AspectRatio>
-              </div>
+              <ProductGallery images={images} alt={product.name} />
             </div>
           )}
 
-          <div className={`${product.photo ? "lg:col-span-5" : "lg:col-span-12"} flex flex-col`}>
+          <div className={`${images.length > 0 ? "lg:col-span-5" : "lg:col-span-12"} flex flex-col`}>
             <Card className="bg-card text-card-foreground border-border shadow-sm p-6 sm:p-8">
               <CardContent className="p-0 flex flex-col">
                 <div aria-hidden="true" className="w-12 h-[1px] bg-border mb-3" />
@@ -264,6 +284,7 @@ export default function ProductDetail({ className }: ProductDetailProps) {
         </div>
 
         <TextBlock title="Описание" text={product.description} />
+        {videoUrl && <VideoBlock title="Пример работы" src={videoUrl} productName={product.name} />}
         {!isAnalyzer && <TextBlock title="Принцип метода" text={product.principle} />}
         <DataTable title="Ключевые преимущества" rows={product.preferences} />
         <DataTable title="Характеристики" rows={product.characteristics} />

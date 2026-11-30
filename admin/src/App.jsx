@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   api,
+  extractVideoUrl,
   mediaUrl,
   LABELS,
   MULTILINE,
@@ -10,6 +11,8 @@ import {
   API_URL,
 } from "./api.js";
 import TableEditor from "./TableEditor.jsx";
+
+const PHOTO_ACCEPT = "image/png,image/jpeg,image/webp,image/gif";
 
 const SESSION_KEY = "rm_admin_auth";
 
@@ -235,8 +238,21 @@ function ProductList({ auth, onEdit, onAuthError }) {
 function emptyProduct(type) {
   const data = Object.fromEntries(TEXT_FIELDS[type].map((f) => [f, ""]));
   const tables = Object.fromEntries(TABLE_FIELDS[type].map((f) => [f, []]));
-  return { data, tables, photo: "" };
+  return { data, tables, photo: "", video: "", extra: [] };
 }
+
+function fromApi(type, d) {
+  return {
+    data: Object.fromEntries(TEXT_FIELDS[type].map((f) => [f, d[f] ?? ""])),
+    tables: Object.fromEntries(TABLE_FIELDS[type].map((f) => [f, Array.isArray(d[f]) ? d[f] : []])),
+    photo: d.photo,
+    video: d.video || "",
+    // доп. фото: уже загруженные ({path}) и новые ({file, url}) в одном списке, порядок = порядок показа
+    extra: (d.add_photo || []).map((path) => ({ key: path, path })),
+  };
+}
+
+let newKey = 0;
 
 function ProductForm({ auth, type, id, onDone, onAuthError, onCreated }) {
   const isNew = id == null;
@@ -247,36 +263,64 @@ function ProductForm({ auth, type, id, onDone, onAuthError, onCreated }) {
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const objectUrls = useRef(new Set());
 
   useEffect(() => {
     if (isNew) return;
     api
       .get(type, id)
-      .then((d) =>
-        setProduct({
-          data: Object.fromEntries(TEXT_FIELDS[type].map((f) => [f, d[f] ?? ""])),
-          tables: Object.fromEntries(TABLE_FIELDS[type].map((f) => [f, Array.isArray(d[f]) ? d[f] : []])),
-          photo: d.photo,
-        })
-      )
+      .then((d) => setProduct(fromApi(type, d)))
       .catch((err) => setError(err.message));
   }, [type, id, isNew]);
 
-  useEffect(() => () => photoPreview && URL.revokeObjectURL(photoPreview), [photoPreview]);
+  // освобождаем превью выбранных файлов при уходе со страницы
+  useEffect(() => () => objectUrls.current.forEach((u) => URL.revokeObjectURL(u)), []);
+
+  const preview = (file) => {
+    const url = URL.createObjectURL(file);
+    objectUrls.current.add(url);
+    return url;
+  };
+  const touch = () => setDirty(true);
 
   const setField = (field, value) => {
     setProduct((p) => ({ ...p, data: { ...p.data, [field]: value } }));
-    setDirty(true);
+    touch();
   };
   const setTable = (field, rows) => {
     setProduct((p) => ({ ...p, tables: { ...p.tables, [field]: rows } }));
-    setDirty(true);
+    touch();
+  };
+  const setVideo = (value) => {
+    setProduct((p) => ({ ...p, video: value }));
+    touch();
   };
   const pickPhoto = (e) => {
     const file = e.target.files?.[0] || null;
     setPhotoFile(file);
-    setPhotoPreview(file ? URL.createObjectURL(file) : "");
-    setDirty(true);
+    setPhotoPreview(file ? preview(file) : "");
+    touch();
+  };
+  const addExtra = (files) => {
+    const items = [...files].map((file) => ({ key: `new-${++newKey}`, file, url: preview(file) }));
+    if (!items.length) return;
+    setProduct((p) => ({ ...p, extra: [...p.extra, ...items] }));
+    touch();
+  };
+  const removeExtra = (key) => {
+    setProduct((p) => ({ ...p, extra: p.extra.filter((x) => x.key !== key) }));
+    touch();
+  };
+  const moveExtra = (key, dir) => {
+    setProduct((p) => {
+      const list = [...p.extra];
+      const i = list.findIndex((x) => x.key === key);
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= list.length) return p;
+      [list[i], list[j]] = [list[j], list[i]];
+      return { ...p, extra: list };
+    });
+    touch();
   };
 
   const back = () => {
@@ -289,21 +333,47 @@ function ProductForm({ auth, type, id, onDone, onAuthError, onCreated }) {
     setError("");
     setMessage("");
     if (!product.data.name.trim()) return setError("Укажите название");
-    if (isNew && !photoFile) return setError("Выберите фото");
+    if (isNew && !photoFile) return setError("Выберите титульное фото");
+
+    const videoUrl = extractVideoUrl(product.video);
+    if (product.video.trim() && !videoUrl) {
+      return setError("Ссылка на видео должна вести на плеер Yandex Cloud Video (https://runtime.video.cloud.yandex.net/player/...)");
+    }
+    const data = { ...product.data, video: videoUrl };
+
+    // Сервер добавляет новые фото в конец списка, поэтому после сохранения
+    // восстанавливаем нужный порядок вторым запросом, если новые стоят не в конце.
+    const existing = product.extra.filter((x) => x.path).map((x) => x.path);
+    const newOnes = product.extra.filter((x) => x.file);
+    const newOnlyAtEnd = product.extra.findIndex((x) => x.file) === -1 ||
+      product.extra.slice(product.extra.findIndex((x) => x.file)).every((x) => x.file);
 
     setSaving(true);
     try {
+      let productId = id;
       if (isNew) {
-        const res = await api.create(auth, type, product.data, product.tables, photoFile);
-        setDirty(false);
-        onCreated(type, res.id);
+        const res = await api.create(auth, type, data, product.tables, photoFile, newOnes.map((x) => x.file));
+        productId = res.id;
       } else {
-        await api.update(auth, type, id, product.data, product.tables, photoFile);
+        await api.update(auth, type, id, data, product.tables, photoFile, existing, newOnes.map((x) => x.file));
+      }
+
+      if (!newOnlyAtEnd && newOnes.length) {
+        const saved = await api.get(type, productId);
+        const uploaded = saved.add_photo.slice(saved.add_photo.length - newOnes.length);
+        const byKey = new Map(newOnes.map((x, i) => [x.key, uploaded[i]]));
+        const order = product.extra.map((x) => x.path || byKey.get(x.key)).filter(Boolean);
+        await api.reorderExtra(auth, type, productId, order);
+      }
+
+      setDirty(false);
+      if (isNew) {
+        onCreated(type, productId);
+      } else {
         const fresh = await api.get(type, id);
-        setProduct((p) => ({ ...p, photo: fresh.photo }));
+        setProduct(fromApi(type, fresh));
         setPhotoFile(null);
         setPhotoPreview("");
-        setDirty(false);
         setMessage("Сохранено");
       }
     } catch (err) {
@@ -324,6 +394,7 @@ function ProductForm({ auth, type, id, onDone, onAuthError, onCreated }) {
   }
 
   const photoSrc = photoPreview || mediaUrl(product.photo);
+  const videoUrl = extractVideoUrl(product.video);
 
   return (
     <form onSubmit={save} className="product-form">
@@ -355,15 +426,48 @@ function ProductForm({ auth, type, id, onDone, onAuthError, onCreated }) {
 
       <section className="card">
         <h2>
-          Фото{isNew && <span className="req"> *</span>}
+          Титульное фото{isNew && <span className="req"> *</span>}
         </h2>
         <div className="photo-row">
           {photoSrc ? <img src={photoSrc} alt="" className="photo" /> : <div className="photo empty">нет фото</div>}
           <div>
-            <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={pickPhoto} />
+            <input type="file" accept={PHOTO_ACCEPT} onChange={pickPhoto} />
             <p className="hint">jpg, png, webp или gif. {!isNew && "Старое фото будет заменено."}</p>
           </div>
         </div>
+      </section>
+
+      <ExtraPhotos items={product.extra} onAdd={addExtra} onRemove={removeExtra} onMove={moveExtra} />
+
+      <section className="card">
+        <h2>Видео «Пример работы»</h2>
+        <label>
+          Ссылка на плеер Yandex Cloud Video
+          <textarea
+            rows={2}
+            value={product.video}
+            placeholder="https://runtime.video.cloud.yandex.net/player/video/..."
+            onChange={(e) => setVideo(e.target.value)}
+          />
+        </label>
+        <p className="hint">
+          Можно вставить ссылку или целиком код вставки iframe из Cloud Video. Пустое поле — блока видео на сайте не будет.
+        </p>
+        {product.video.trim() && !videoUrl && (
+          <div className="error">Это не ссылка на плеер Yandex Cloud Video</div>
+        )}
+        {videoUrl && (
+          <div className="video-preview">
+            <iframe
+              src={videoUrl}
+              title="Превью видео"
+              frameBorder="0"
+              scrolling="no"
+              allowFullScreen
+              allow="autoplay; fullscreen; encrypted-media; accelerometer; gyroscope; picture-in-picture; clipboard-write; web-share; screen-wake-lock"
+            />
+          </div>
+        )}
       </section>
 
       <section className="card">
@@ -387,5 +491,69 @@ function ProductForm({ auth, type, id, onDone, onAuthError, onCreated }) {
         </button>
       </div>
     </form>
+  );
+}
+
+/* ----------------------------- Дополнительные фото ----------------------------- */
+
+function ExtraPhotos({ items, onAdd, onRemove, onMove }) {
+  const inputRef = useRef(null);
+  const [over, setOver] = useState(false);
+
+  const onDrop = (e) => {
+    e.preventDefault();
+    setOver(false);
+    const files = [...(e.dataTransfer?.files || [])].filter((f) => f.type.startsWith("image/"));
+    onAdd(files);
+  };
+
+  return (
+    <section className="card">
+      <h2>Дополнительные фото {items.length > 0 && <span className="muted small">({items.length})</span>}</h2>
+      <p className="hint" style={{ marginTop: "-0.6rem", marginBottom: "0.9rem" }}>
+        На сайте листаются вместе с титульным, в этом порядке.
+      </p>
+
+      {items.length > 0 && (
+        <div className="extra-grid">
+          {items.map((x, i) => (
+            <div key={x.key} className={`extra-item${x.file ? " is-new" : ""}`}>
+              <img src={x.url || mediaUrl(x.path)} alt="" />
+              {x.file && <span className="badge">новое</span>}
+              <div className="extra-tools">
+                <button type="button" className="icon" title="Левее" disabled={i === 0} onClick={() => onMove(x.key, -1)}>←</button>
+                <button type="button" className="icon" title="Правее" disabled={i === items.length - 1} onClick={() => onMove(x.key, 1)}>→</button>
+                <button type="button" className="icon danger" title="Убрать" onClick={() => onRemove(x.key)}>×</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div
+        className={`dropzone${over ? " over" : ""}`}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={onDrop}
+      >
+        <button type="button" onClick={() => inputRef.current?.click()}>+ Добавить фото</button>
+        <span className="muted small">или перетащите файлы сюда. Можно выбрать сразу несколько.</span>
+        <input
+          ref={inputRef}
+          type="file"
+          accept={PHOTO_ACCEPT}
+          multiple
+          hidden
+          onChange={(e) => {
+            onAdd(e.target.files || []);
+            e.target.value = "";
+          }}
+        />
+      </div>
+      <p className="hint">Убранные фото удалятся с сервера после сохранения.</p>
+    </section>
   );
 }

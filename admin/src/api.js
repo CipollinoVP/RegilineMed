@@ -30,6 +30,26 @@ export const MULTILINE = new Set(["short_description", "description", "principle
 
 export const TYPE_LABELS = { analyzer: "Анализатор", reagent: "Реагент" };
 
+export const VIDEO_HOST = "runtime.video.cloud.yandex.net";
+
+/**
+ * Ссылка на плеер Yandex Cloud Video из того, что вставил пользователь:
+ * сама ссылка или код iframe из консоли Cloud Video. Некорректное — null.
+ */
+export function extractVideoUrl(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return null;
+  const m = raw.match(/<iframe[^>]*\ssrc\s*=\s*["']([^"']+)["']/i);
+  const candidate = (m ? m[1] : raw).replace(/&amp;/g, "&");
+  try {
+    const u = new URL(candidate);
+    if (u.protocol !== "https:" || u.hostname !== VIDEO_HOST || !u.pathname.startsWith("/player/")) return null;
+    return u.toString();
+  } catch {
+    return null;
+  }
+}
+
 export function mediaUrl(path) {
   if (!path) return "";
   return `${API_URL}/${String(path).replace(/^\/+/, "")}`;
@@ -98,20 +118,35 @@ export const api = {
 
   get: (type, id) => request(`/api/get_product/${type}/${id}`),
 
-  create(auth, type, data, tables, photo) {
+  /** extraFiles — новые дополнительные фото (File[]). */
+  create(auth, type, data, tables, photo, extraFiles = []) {
     const fd = authForm(auth);
     fd.append("type_product", type);
     fd.append("data", JSON.stringify(data));
     fd.append("photo", photo);
+    for (const f of extraFiles) fd.append("add_photos", f);
     appendTables(fd, type, tables);
     return request("/api/add_product/", { method: "POST", body: fd });
   },
 
-  update(auth, type, id, data, tables, photo) {
+  /**
+   * keepExtra — уже загруженные доп. фото, которые остаются (в нужном порядке),
+   * extraFiles — новые доп. фото, добавляются в конец.
+   */
+  update(auth, type, id, data, tables, photo, keepExtra = [], extraFiles = []) {
     const fd = authForm(auth);
     fd.append("data", JSON.stringify(data));
     if (photo) fd.append("photo", photo);
+    fd.append("add_photo_keep", JSON.stringify(keepExtra));
+    for (const f of extraFiles) fd.append("add_photos", f);
     appendTables(fd, type, tables);
+    return request(`/api/edit_product/${type}/${id}`, { method: "PUT", body: fd });
+  },
+
+  /** Задать порядок доп. фото (только уже загруженные пути). */
+  reorderExtra(auth, type, id, order) {
+    const fd = authForm(auth);
+    fd.append("add_photo_keep", JSON.stringify(order));
     return request(`/api/edit_product/${type}/${id}`, { method: "PUT", body: fd });
   },
 
