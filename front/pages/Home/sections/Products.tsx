@@ -1,5 +1,6 @@
 import { ArrowRight, FlaskConical, Microscope } from "lucide-react"
 import { Link } from "@/components/common/Link"
+import { useStaggerReveal } from "@/hooks/useStaggerReveal"
 
 const productTiles = [
   {
@@ -21,6 +22,8 @@ const productTiles = [
 ] as const
 
 export default function Products() {
+  const gridRef = useStaggerReveal<HTMLDivElement>([], { step: 120 })
+
   return (
     <section
       id="наша-продукция"
@@ -38,12 +41,13 @@ export default function Products() {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+        <div ref={gridRef} className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
           {productTiles.map(({ id, title, description, buttonText, linkTo, Icon }, i) => (
             <Link
               key={id}
               to={linkTo}
               data-index={i}
+              data-reveal
               className="group flex flex-col justify-between gap-8 rounded-md border border-border/60 bg-card p-6 sm:p-8 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <div>

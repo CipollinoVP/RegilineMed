@@ -11,6 +11,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import RequestForm from "@/components/common/RequestForm";
+import ProductThumbLink from "@/components/common/ProductThumbLink";
+import { useStaggerReveal } from "@/hooks/useStaggerReveal";
 import {
   getProducts,
   mediaUrl,
@@ -68,6 +70,9 @@ export default function ProductsCatalog() {
         : products.filter((p) => p.type_product === FILTER_TO_TYPE[filter]),
     [products, filter]
   );
+
+  // Карточки появляются по очереди; при смене фильтра — заново
+  const gridRef = useStaggerReveal<HTMLDivElement>([filteredProducts, loading]);
 
   const setFilter = (value: Filter) => {
     const next = new URLSearchParams(searchParams);
@@ -142,24 +147,22 @@ export default function ProductsCatalog() {
             В этом разделе пока нет товаров.
           </p>
         ) : (
-          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div ref={gridRef} data-dim-group className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {filteredProducts.map((product, idx) => (
               <article
                 key={`${product.type_product}-${product.id}`}
                 data-index={idx}
+                data-reveal
+                data-dim-item
                 className="group flex flex-col justify-between rounded-md border border-border/80 bg-card p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
               >
                 <div>
                   {product.photo && (
-                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-sm bg-muted">
-                      <img
-                        src={mediaUrl(product.photo)}
-                        alt={product.name}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
-                      />
-                    </div>
+                    <ProductThumbLink
+                      to={productUrl(product.type_product, product.id)}
+                      src={mediaUrl(product.photo)}
+                      alt={product.name}
+                    />
                   )}
 
                   <span className="mt-5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">

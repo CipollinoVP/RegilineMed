@@ -4,6 +4,7 @@ import { AlertCircle, Loader2, Search } from "lucide-react";
 import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useStaggerReveal } from "@/hooks/useStaggerReveal";
 import {
   getProducts,
   mediaUrl,
@@ -48,6 +49,8 @@ export default function SearchResults() {
       return words.every((w) => haystack.includes(w));
     });
   }, [products, searchPhrase]);
+
+  const gridRef = useStaggerReveal<HTMLDivElement>([results, loading]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -122,10 +125,12 @@ export default function SearchResults() {
             <p className="text-sm text-muted-foreground">
               Найдено товаров: <span className="text-foreground font-medium">{results.length}</span>
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div ref={gridRef} data-dim-group className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {results.map((p) => (
                 <Link
                   key={`${p.type_product}-${p.id}`}
+                  data-reveal
+                  data-dim-item
                   to={productUrl(p.type_product, p.id)}
                   className="group flex flex-col rounded-md border border-border bg-card p-6 shadow-xs transition-shadow duration-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >

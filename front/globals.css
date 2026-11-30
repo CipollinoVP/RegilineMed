@@ -1,7 +1,7 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 @plugin "@tailwindcss/typography";
-@import "tw-animate-css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -844,4 +844,155 @@ html body[data-scroll-locked] {
     color: var(--primary-foreground);
   }
 }
-@import "./index.css";
+/* index.css подключается в main.tsx */
+
+/* ==========================================================================
+   Анимации сайта
+   ========================================================================== */
+
+:root {
+  /* Светлая точка градиента кнопок: контраст светлого текста 4.5:1 */
+  --primary-glow: hsl(30 40% 42%);
+  --primary-deep: hsl(28 34% 29%);
+  /* Мягкое раскрытие: быстрое начало, долгое плавное торможение */
+  --ease-soft: cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+/* --- Сдвиг градиента в основных кнопках --- */
+.btn-gradient {
+  background-image: linear-gradient(
+    110deg,
+    var(--primary) 0%,
+    var(--primary) 38%,
+    var(--primary-glow) 68%,
+    var(--primary-deep) 100%
+  );
+  background-size: 230% 100%;
+  background-position: 0% 50%;
+  transition:
+    background-position 600ms var(--ease-soft),
+    box-shadow 200ms ease-in-out,
+    transform 100ms ease-in-out;
+}
+@media (hover: hover) {
+  .btn-gradient:hover {
+    background-position: 100% 50%;
+  }
+}
+/* на телефоне наведения нет: градиент «проезжает» при нажатии */
+.btn-gradient:active,
+.btn-gradient:focus-visible,
+.btn-gradient[aria-expanded="true"] {
+  background-position: 100% 50%;
+}
+.btn-gradient:active {
+  transform: translateY(1px);
+}
+
+/* --- Мягкое раскрытие (Radix Collapsible) --- */
+.soft-collapsible {
+  overflow: hidden;
+}
+.soft-collapsible[data-state="open"] {
+  animation: soft-expand 600ms var(--ease-soft);
+}
+.soft-collapsible[data-state="closed"] {
+  animation: soft-collapse 450ms var(--ease-soft);
+}
+@keyframes soft-expand {
+  from { height: 0; opacity: 0; }
+  to { height: var(--radix-collapsible-content-height); opacity: 1; }
+}
+@keyframes soft-collapse {
+  from { height: var(--radix-collapsible-content-height); opacity: 1; }
+  to { height: 0; opacity: 0; }
+}
+
+/* --- Мягкое раскрытие для блоков без Radix (мобильное меню) --- */
+.soft-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 600ms var(--ease-soft), opacity 400ms ease;
+  opacity: 0;
+}
+.soft-reveal[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.soft-reveal > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* --- Поочерёдное появление карточек ---
+   Скрываем, только когда скрипт готов (data-reveal-ready), чтобы без JS всё было видно.
+   fill-mode backwards: после появления анимация не мешает hover-эффектам карточек. */
+[data-reveal-ready] [data-reveal]:not([data-revealed]) {
+  opacity: 0;
+  transform: translateY(18px);
+}
+[data-reveal-ready] [data-reveal][data-revealed] {
+  animation: reveal-up 600ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* --- Фото товара в карточке каталога: эффект перед переходом --- */
+.product-thumb img {
+  transition: transform 450ms var(--ease-soft);
+}
+@media (hover: hover) {
+  .product-thumb:hover img {
+    transform: scale(1.05);
+  }
+}
+.product-thumb:focus-visible img,
+.product-thumb[data-pressed="true"] img {
+  transform: scale(1.05);
+}
+
+/* --- Приглушение соседних товаров, когда один в фокусе ---
+   Сетка помечается data-dim-group, карточки — data-dim-item.
+   Наведение — только на устройствах с мышью; фокус с клавиатуры — везде. */
+[data-dim-group] [data-dim-item] {
+  transition:
+    filter 350ms ease,
+    opacity 350ms ease,
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    border-color 200ms ease;
+}
+@media (hover: hover) {
+  [data-dim-group]:has([data-dim-item]:hover) [data-dim-item]:not(:hover) {
+    filter: grayscale(0.55) saturate(0.8);
+    opacity: 0.72;
+  }
+}
+[data-dim-group]:has([data-dim-item]:focus-visible, [data-dim-item] :focus-visible)
+  [data-dim-item]:not(:focus-visible):not(:has(:focus-visible)) {
+  filter: grayscale(0.55) saturate(0.8);
+  opacity: 0.72;
+}
+
+/* --- Уважение к системной настройке «уменьшить движение» --- */
+@media (prefers-reduced-motion: reduce) {
+  .btn-gradient,
+  .soft-reveal,
+  .product-thumb img,
+  [data-dim-group] [data-dim-item] {
+    transition: none;
+  }
+  .soft-collapsible[data-state] {
+    animation: none;
+  }
+  [data-reveal-ready] [data-reveal],
+  [data-reveal-ready] [data-reveal][data-revealed] {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
+

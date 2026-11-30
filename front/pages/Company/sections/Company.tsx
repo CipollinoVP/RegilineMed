@@ -1,6 +1,7 @@
 import { Microscope, ShieldCheck, Wrench, Network } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import RequestForm from "@/components/common/RequestForm";
+import { useStaggerReveal } from "@/hooks/useStaggerReveal";
 
 const DIRECTIONS = [
   {
@@ -26,6 +27,8 @@ const DIRECTIONS = [
 ];
 
 export default function Company() {
+  const listRef = useStaggerReveal<HTMLUListElement>([], { step: 110 });
+
   return (
     <section
       id="о-компании"
@@ -60,10 +63,11 @@ export default function Company() {
                 Ключевые направления работы
               </h2>
 
-              <ul role="list" className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+              <ul ref={listRef} role="list" className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                 {DIRECTIONS.map(({ Icon, title, text }) => (
                   <li
                     key={title}
+                    data-reveal
                     className="flex flex-col rounded-md border border-border/80 bg-card p-5 sm:p-6 shadow-xs"
                   >
                     <span className="mb-4 inline-flex size-10 items-center justify-center rounded-md bg-primary/10 text-primary">

@@ -34,6 +34,25 @@ function DesktopNavigation() {
 
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  // Стеклянная шапка: становится полупрозрачной с размытием, как только страницу прокрутили
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Мобильное меню закрывается по Escape
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setIsOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [isOpen]);
+
+  const glass = scrolled && !isOpen;
 
   useEffect(() => {
     const handleAnchorClick = (e: MouseEvent) => {
@@ -89,7 +108,12 @@ export default function Header() {
     <section
       id="header"
       data-nav="light"
-      className="sticky top-0 z-50 w-full border-b border-border bg-[#F2EADF] text-foreground transition-colors"
+      data-scrolled={scrolled}
+      className={`sticky top-0 z-50 w-full border-b text-foreground transition-[background-color,box-shadow,border-color,backdrop-filter] duration-300 ease-in-out ${
+        glass
+          ? "border-border/60 bg-[#F2EADF]/95 shadow-[0_6px_24px_-12px_rgba(60,40,20,0.25)] supports-[backdrop-filter]:bg-[#F2EADF]/70 supports-[backdrop-filter]:backdrop-blur-md supports-[backdrop-filter]:backdrop-saturate-150"
+          : "border-border bg-[#F2EADF]"
+      }`}
     >
       <div className="mx-auto flex h-20 max-w-[1240px] items-center justify-between px-4 sm:px-6">
         <Link
@@ -117,19 +141,20 @@ export default function Header() {
         </div>
       </div>
 
-      {isOpen && (
+      {/* Мобильное меню: мягкое раскрытие по высоте; закрытое — недоступно с клавиатуры */}
+      <div className="soft-reveal md:hidden" data-open={isOpen} inert={!isOpen}>
         <nav
           id="mobile-menu"
           aria-label="Мобильная навигация"
-          className="md:hidden border-t border-border bg-[#F2EADF] px-4 py-2 shadow-lg"
+          aria-hidden={!isOpen}
         >
-          <ul role="list" className="flex flex-col gap-1">
+          <ul role="list" className="flex flex-col gap-1 border-t border-border px-4 py-2">
             {NAV_ITEMS.map((item) => (
               <li key={item.id}>
                 <Link
                   to={item.href}
                   onClick={() => setIsOpen(false)}
-                  className="block rounded-md px-3 py-2.5 text-base font-medium text-foreground transition-colors hover:bg-background hover:text-primary"
+                  className="block rounded-md px-3 py-3 text-base font-medium text-foreground transition-colors hover:bg-background hover:text-primary"
                 >
                   {item.label}
                 </Link>
@@ -137,7 +162,7 @@ export default function Header() {
             ))}
           </ul>
         </nav>
-      )}
+      </div>
     </section>
   );
 }

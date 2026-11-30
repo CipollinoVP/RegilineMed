@@ -91,7 +91,7 @@ export default function Consultation() {
                     >
                       <span>Запросить консультацию</span>
                       <ChevronDown
-                        className={`size-4 transition-transform duration-200 ${
+                        className={`size-4 transition-transform duration-[600ms] ease-[cubic-bezier(0.625,0.05,0,1)] ${
                           isOpen ? "rotate-180" : ""
                         }`}
                         aria-hidden="true"
@@ -103,7 +103,9 @@ export default function Consultation() {
 
               {/* Form Collapsible Section */}
               <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-                <CollapsibleContent className="pt-6 data-[state=closed]:animate-none data-[state=open]:animate-in">
+                {/* Мягкое раскрытие; отступ внутри, чтобы высота сворачивалась до нуля */}
+                <CollapsibleContent className="soft-collapsible">
+                  <div className="pt-6">
                   <RequestForm
                     source="main"
                     idPrefix="consultation"
@@ -113,6 +115,7 @@ export default function Consultation() {
                     submitLabel="Отправить запрос"
                     successText="Благодарим за обращение. Наш специалист свяжется с вами в течение рабочего дня."
                   />
+                  </div>
                 </CollapsibleContent>
               </Collapsible>
 
