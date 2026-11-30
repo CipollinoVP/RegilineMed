@@ -154,6 +154,7 @@ export default function ProductsCatalog() {
                 data-index={idx}
                 data-reveal
                 data-dim-item
+                data-product-card
                 className="group flex flex-col justify-between rounded-md border border-border/80 bg-card p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
               >
                 <div>

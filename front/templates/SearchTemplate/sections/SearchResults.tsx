@@ -131,11 +131,12 @@ export default function SearchResults() {
                   key={`${p.type_product}-${p.id}`}
                   data-reveal
                   data-dim-item
+                  data-product-card
                   to={productUrl(p.type_product, p.id)}
                   className="group flex flex-col rounded-md border border-border bg-card p-6 shadow-xs transition-shadow duration-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {p.photo && (
-                    <div className="mb-5 w-full aspect-[4/3] overflow-hidden rounded-sm bg-muted">
+                    <div className="product-thumb mb-5 w-full aspect-[4/3] overflow-hidden rounded-sm bg-muted">
                       <img
                         src={mediaUrl(p.photo)}
                         alt={p.name}
