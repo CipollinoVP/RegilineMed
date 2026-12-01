@@ -941,19 +941,11 @@ html body[data-scroll-locked] {
 }
 
 /* --- Титульное фото в карточке товара ---
-   Приближается при наведении на любую часть карточки (data-product-card),
-   при фокусе с клавиатуры внутри неё и при нажатии на само фото перед переходом. */
+   При наведении/фокусе карточка не анимируется (остаётся только приглушение соседних).
+   Короткое приближение — лишь по нажатию на фото, перед переходом на страницу товара. */
 .product-thumb img {
   transition: transform 450ms var(--ease-soft);
 }
-@media (hover: hover) {
-  [data-product-card]:hover .product-thumb img,
-  .product-thumb:hover img {
-    transform: scale(1.06);
-  }
-}
-[data-product-card]:has(:focus-visible) .product-thumb img,
-[data-product-card]:focus-visible .product-thumb img,
 .product-thumb[data-pressed="true"] img {
   transform: scale(1.06);
 }
@@ -1062,5 +1054,17 @@ html.dark {
   :root {
     --header-height: 120px;
   }
+}
+
+/* Полоса прокрутки есть на любой странице — ширина не прыгает при переходах между страницами */
+html {
+  overflow-y: scroll;
+}
+/* Всплывающие окна (Radix) при открытии компенсируют ширину полосы отступом справа.
+   Полоса у нас постоянная, поэтому компенсация не нужна — иначе страница сдвигалась бы. */
+html body[data-scroll-locked] {
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+  --removed-body-scroll-bar-size: 0px;
 }
 

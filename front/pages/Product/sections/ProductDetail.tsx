@@ -247,8 +247,6 @@ export default function ProductDetail({ className }: ProductDetailProps) {
           <div className={`${images.length > 0 ? "lg:col-span-5" : "lg:col-span-12"} flex flex-col`}>
             <Card className="bg-card text-card-foreground border-border shadow-sm rounded-[50px] p-8 sm:p-10">
               <CardContent className="p-0 flex flex-col">
-                <div aria-hidden="true" className="w-12 h-[1px] bg-border mb-3" />
-
                 <span className="text-xs uppercase tracking-[0.08em] font-semibold text-muted-foreground mb-2">
                   {isAnalyzer ? "Анализатор" : "Реагент"}
                 </span>
@@ -276,7 +274,7 @@ export default function ProductDetail({ className }: ProductDetailProps) {
 
                 <Button
                   onClick={() => setIsModalOpen(true)}
-                  className="w-full sm:w-auto self-start px-8 py-3 text-sm font-medium rounded-md shadow-xs"
+                  className="w-full sm:w-auto self-start px-8 py-3 text-sm font-medium rounded-full shadow-xs"
                 >
                   Запросить КП
                 </Button>

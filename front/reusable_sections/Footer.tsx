@@ -57,12 +57,12 @@ export default function Footer() {
       className="relative bg-secondary/85 text-secondary-foreground border-t border-border/40 overflow-x-clip"
     >
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-12 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-8 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1fr_1.35fr_1fr_1fr] gap-8 lg:gap-8 items-start">
           {/* Columns 1–3: Logo & Brand statement / Copyright */}
-          <div className="lg:col-span-3 flex flex-col justify-between gap-6">
+          <div className="flex flex-col justify-between gap-6">
             <div>
-              <Link to="/" aria-label="Главная страница">
-                <Logo className="h-12 w-auto" />
+              <Link to="/" aria-label="Главная страница" className="inline-block rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <Logo className="h-16 w-auto" />
               </Link>
             </div>
             <p className="text-xs leading-relaxed text-secondary-foreground/75 max-w-xs">
@@ -70,36 +70,39 @@ export default function Footer() {
             </p>
           </div>
 
-          {/* Columns 4–6: Telephony & Callback Request */}
-          <div className="lg:col-span-3 flex flex-col gap-4">
+          {/* Телефоны: колонка шире, чтобы номер и описание помещались в строку */}
+          <div className="flex flex-col gap-4">
             <h2 className="text-sm font-semibold tracking-wide uppercase text-secondary-foreground/90 flex items-center gap-2">
               <Phone className="size-4 text-primary" aria-hidden="true" />
               Контакты лаборатории
             </h2>
-            <ul className="space-y-2 text-sm text-secondary-foreground/90" role="list">
-              <li>
+            <ul className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm text-secondary-foreground/90" role="list">
+              <li className="col-span-2 grid grid-cols-subgrid items-baseline">
                 <a
                   href="tel:+79777021755"
-                  className="font-medium hover:text-primary transition-colors duration-180 inline-block py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
+                  className="font-medium whitespace-nowrap hover:text-primary transition-colors duration-180 inline-block py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
                 >
                   +7 (977) 702-17-55
-                </a> - отдел продаж
+                </a>
+                <span className="py-0.5 text-secondary-foreground/75">— отдел продаж</span>
               </li>
-              <li>
+              <li className="col-span-2 grid grid-cols-subgrid items-baseline">
                 <a
                   href="tel:+79777899107"
-                  className="font-medium hover:text-primary transition-colors duration-180 inline-block py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
+                  className="font-medium whitespace-nowrap hover:text-primary transition-colors duration-180 inline-block py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
                 >
                   +7 (977) 789-91-07
                 </a>
+                <span className="py-0.5 text-secondary-foreground/75">— дополнительный номер</span>
               </li>
-              <li>
+              <li className="col-span-2 grid grid-cols-subgrid items-baseline">
                 <a
                   href="tel:+79777021725"
-                  className="font-medium hover:text-primary transition-colors duration-180 inline-block py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
+                  className="font-medium whitespace-nowrap hover:text-primary transition-colors duration-180 inline-block py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
                 >
                   +7 (977) 702-17-25
-                </a> - сервисный инженер
+                </a>
+                <span className="py-0.5 text-secondary-foreground/75">— сервисный инженер</span>
               </li>
             </ul>
 
@@ -108,7 +111,7 @@ export default function Footer() {
                 variant="default"
                 size="default"
                 onClick={() => setModalOpen(true)}
-                className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs transition-colors duration-180 font-medium"
+                className="rounded-full px-6 bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs transition-colors duration-180 font-medium"
               >
                 Запросить звонок
               </Button>
@@ -116,7 +119,7 @@ export default function Footer() {
           </div>
 
           {/* Columns 7–9: Legal Documents */}
-          <div className="lg:col-span-3 flex flex-col gap-4">
+          <div className="flex flex-col gap-4">
             <h2 className="text-sm font-semibold tracking-wide uppercase text-secondary-foreground/90 flex items-center gap-2">
               <FileText className="size-4 text-primary" aria-hidden="true" />
               Документы
@@ -142,14 +145,14 @@ export default function Footer() {
           </div>
 
           {/* Columns 10–12: Email procurement */}
-          <div className="lg:col-span-3 flex flex-col gap-4">
+          <div className="flex flex-col gap-4">
             <h2 className="text-sm font-semibold tracking-wide uppercase text-secondary-foreground/90 flex items-center gap-2">
               <Mail className="size-4 text-primary" aria-hidden="true" />
               Электронная почта
             </h2>
             <div className="text-sm">
               <a
-                href="sales@ridgelinemed.ru"
+                href="mailto:sales@ridgelinemed.ru"
                 className="font-medium text-secondary-foreground/90 hover:text-primary transition-colors duration-180 inline-block py-0.5 break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
               >
                 sales@ridgelinemed.ru

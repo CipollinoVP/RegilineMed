@@ -191,7 +191,7 @@ export default function ProductsCatalog() {
                 data-reveal
                 data-dim-item
                 data-product-card
-                className="product-card-beige group flex flex-col justify-between rounded-[50px] border p-6 shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+                className="product-card-beige group flex flex-col justify-between rounded-[50px] border p-6 shadow-md"
               >
                 <div>
                   {product.photo && (

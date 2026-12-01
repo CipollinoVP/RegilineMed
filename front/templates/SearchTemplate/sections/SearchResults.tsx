@@ -134,7 +134,7 @@ export default function SearchResults() {
                   data-dim-item
                   data-product-card
                   to={productUrl(p.type_product, p.id)}
-                  className="product-card-beige group flex flex-col rounded-[50px] border p-6 shadow-md transition-shadow duration-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                  className="product-card-beige group flex flex-col rounded-[50px] border p-6 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                 >
                   {p.photo && (
                     <div className={`product-thumb mb-5 w-full aspect-[4/3] overflow-hidden rounded-[26px] ${THUMB_PADDING[p.type_product]}`}>
