@@ -19,7 +19,7 @@ export default function NotFound() {
     <section
       id="not-found-template-section"
       data-nav="light"
-      className="relative flex min-h-[70vh] items-center justify-center bg-background px-4 py-20 text-foreground sm:px-6 lg:py-28"
+      className="relative flex min-h-[70vh] items-center justify-center bg-background/60 px-4 py-20 text-foreground sm:px-6 lg:py-28"
     >
       <div className="mx-auto flex w-full max-w-xl flex-col items-center text-center">
         {/* Signature Sand Hairline */}

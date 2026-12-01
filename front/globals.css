@@ -981,6 +981,34 @@ html body[data-scroll-locked] {
   opacity: 0.72;
 }
 
+/* --- Общий фон сайта ---
+   Исходник assets/background.webp тёмный (золотая ДНК на коричневом), поэтому
+   он осветляется фильтрами: тёмное поле становится светлым, спираль — мягким узором,
+   а слой multiply возвращает тёплый бежевый оттенок. Слой закреплён за окном
+   (position: fixed — работает и на iOS, в отличие от background-attachment: fixed).
+   Разделы поверх него полупрозрачны: у каждого своя тонировка. */
+.site-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  isolation: isolate;
+  overflow: hidden;
+}
+.site-backdrop__image {
+  position: absolute;
+  inset: 0;
+  background: url("./assets/background.webp") 62% center / cover no-repeat;
+  filter: grayscale(1) invert(1) contrast(0.45) brightness(1.2);
+  transform: translateZ(0);
+}
+.site-backdrop__warm {
+  position: absolute;
+  inset: 0;
+  background: rgb(250 241 226);
+  mix-blend-mode: multiply;
+}
+
 /* --- Уважение к системной настройке «уменьшить движение» --- */
 @media (prefers-reduced-motion: reduce) {
   .btn-gradient,

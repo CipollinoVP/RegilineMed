@@ -112,7 +112,7 @@ export default function Header() {
       className={`sticky top-0 z-50 w-full border-b text-foreground transition-[background-color,box-shadow,border-color,backdrop-filter] duration-300 ease-in-out ${
         glass
           ? "border-border/60 bg-[#F2EADF]/95 shadow-[0_6px_24px_-12px_rgba(60,40,20,0.25)] supports-[backdrop-filter]:bg-[#F2EADF]/70 supports-[backdrop-filter]:backdrop-blur-md supports-[backdrop-filter]:backdrop-saturate-150"
-          : "border-border bg-[#F2EADF]"
+          : "border-border bg-[#F2EADF]/90"
       }`}
     >
       <div className="mx-auto flex h-20 max-w-[1240px] items-center justify-between px-4 sm:px-6">

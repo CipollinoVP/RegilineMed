@@ -16,7 +16,7 @@ export default function Consultation() {
     <section
       id="нужна-помощь-с-выбором"
       data-nav="light"
-      className="relative overflow-x-clip bg-background py-16 sm:py-20 lg:py-24 text-foreground"
+      className="relative overflow-x-clip bg-background/60 py-16 sm:py-20 lg:py-24 text-foreground"
     >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-8">

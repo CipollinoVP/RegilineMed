@@ -53,7 +53,7 @@ export default function Footer() {
     <footer
       id="footer"
       data-nav="light"
-      className="relative bg-secondary text-secondary-foreground border-t border-border/40 overflow-x-clip"
+      className="relative bg-secondary/85 text-secondary-foreground border-t border-border/40 overflow-x-clip"
     >
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-12 lg:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-8 items-start">

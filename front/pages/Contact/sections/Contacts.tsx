@@ -54,7 +54,7 @@ export default function Contacts() {
     <section
       id="контакты"
       data-nav="light"
-      className="relative bg-background text-foreground py-12 sm:py-20 lg:py-24 overflow-x-clip"
+      className="relative bg-background/60 text-foreground py-12 sm:py-20 lg:py-24 overflow-x-clip"
     >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">

@@ -28,7 +28,7 @@ export default function Products() {
     <section
       id="наша-продукция"
       data-nav="light"
-      className="bg-muted text-foreground py-20 lg:py-24 border-y border-border/40 overflow-x-clip"
+      className="bg-muted/65 text-foreground py-20 lg:py-24 border-y border-border/40 overflow-x-clip"
     >
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
         <div className="max-w-2xl mb-12 sm:mb-16">

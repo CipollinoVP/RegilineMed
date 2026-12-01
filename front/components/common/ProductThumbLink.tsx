@@ -51,7 +51,7 @@ export default function ProductThumbLink({ to, src, alt, className }: ProductThu
       aria-label={`Подробнее: ${alt}`}
       data-pressed={pressed}
       className={cn(
-        "product-thumb relative block aspect-[4/3] w-full overflow-hidden rounded-sm bg-muted cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        "product-thumb relative block aspect-[4/3] w-full overflow-hidden rounded-[26px] bg-muted cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         className
       )}
     >

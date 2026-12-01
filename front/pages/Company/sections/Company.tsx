@@ -33,7 +33,7 @@ export default function Company() {
     <section
       id="о-компании"
       data-nav="light"
-      className="relative bg-background text-foreground py-16 md:py-20 lg:py-24 overflow-x-clip"
+      className="relative bg-background/60 text-foreground py-16 md:py-20 lg:py-24 overflow-x-clip"
     >
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-12 items-start">

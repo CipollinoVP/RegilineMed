@@ -90,7 +90,7 @@ export default function ProductsCatalog() {
     <section
       id="каталог-товаров"
       data-nav="light"
-      className="relative overflow-x-clip bg-background py-16 text-foreground md:py-20 lg:py-24"
+      className="relative overflow-x-clip bg-background/60 py-16 text-foreground md:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
         <div className="flex flex-col items-center text-center">
@@ -155,7 +155,7 @@ export default function ProductsCatalog() {
                 data-reveal
                 data-dim-item
                 data-product-card
-                className="group flex flex-col justify-between rounded-md border border-border/80 bg-card p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                className="group flex flex-col justify-between rounded-[50px] border border-border/80 bg-card p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
               >
                 <div>
                   {product.photo && (

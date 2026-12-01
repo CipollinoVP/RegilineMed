@@ -6,7 +6,7 @@ export default function Hero() {
     <section
       id="первый-экран"
       data-nav="light"
-      className="relative overflow-x-clip bg-background text-foreground"
+      className="relative overflow-x-clip bg-background/60 text-foreground"
     >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 py-14 sm:py-20 lg:py-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-8 items-center lg:min-h-[50vh]">

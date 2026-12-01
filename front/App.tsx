@@ -46,7 +46,12 @@ function App() {
     return (
         <Router>
             <ScrollToTop />
-            <div className="app flex min-h-screen flex-col">
+            <div className="app relative isolate flex min-h-screen flex-col">
+                {/* Общий фон сайта: закреплён за окном, разделы едут над ним со своей тонировкой */}
+                <div className="site-backdrop" aria-hidden="true">
+                    <div className="site-backdrop__image" />
+                    <div className="site-backdrop__warm" />
+                </div>
                 <Header />
                 <main className="flex-1">
                     <AppRoutes />

@@ -62,7 +62,7 @@ export default function SearchResults() {
     <section
       id="search-template-section"
       data-nav="light"
-      className="bg-background text-foreground py-12 md:py-20"
+      className="bg-background/60 text-foreground py-12 md:py-20"
     >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
         <header className="mb-10 md:mb-14">
@@ -133,10 +133,10 @@ export default function SearchResults() {
                   data-dim-item
                   data-product-card
                   to={productUrl(p.type_product, p.id)}
-                  className="group flex flex-col rounded-md border border-border bg-card p-6 shadow-xs transition-shadow duration-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="group flex flex-col rounded-[50px] border border-border bg-card p-6 shadow-xs transition-shadow duration-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {p.photo && (
-                    <div className="product-thumb mb-5 w-full aspect-[4/3] overflow-hidden rounded-sm bg-muted">
+                    <div className="product-thumb mb-5 w-full aspect-[4/3] overflow-hidden rounded-[26px] bg-muted">
                       <img
                         src={mediaUrl(p.photo)}
                         alt={p.name}
