@@ -84,7 +84,7 @@ export async function getProduct(type: ProductType, id: number): Promise<Product
   return data;
 }
 
-export type MailSource = "main" | "contacts" | "product";
+export type MailSource = "main" | "contacts" | "product" | "callback";
 
 export interface MailPayload {
   name: string;

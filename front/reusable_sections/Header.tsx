@@ -16,12 +16,12 @@ function DesktopNavigation() {
       aria-label="Основная навигация"
       className="hidden md:flex items-center gap-8"
     >
-      <ul role="list" className="flex items-center gap-8">
+      <ul role="list" className="flex items-center gap-8 lg:gap-10">
         {NAV_ITEMS.map((item, i) => (
           <li key={item.id} data-index={i} className="relative py-2">
             <Link
               to={item.href}
-              className="text-[15px] font-medium tracking-normal text-foreground transition-colors duration-200 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm py-1"
+              className="text-lg font-medium tracking-normal text-foreground transition-colors duration-200 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm py-1"
             >
               {item.label}
             </Link>
@@ -52,7 +52,8 @@ export default function Header() {
     return () => document.removeEventListener("keydown", onKey);
   }, [isOpen]);
 
-  const glass = scrolled && !isOpen;
+  // при прокрутке капсула становится «стеклянной» и получает тень поглубже
+  const glass = scrolled;
 
   useEffect(() => {
     const handleAnchorClick = (e: MouseEvent) => {
@@ -109,19 +110,22 @@ export default function Header() {
       id="header"
       data-nav="light"
       data-scrolled={scrolled}
-      className={`sticky top-0 z-50 w-full border-b text-foreground transition-[background-color,box-shadow,border-color,backdrop-filter] duration-300 ease-in-out ${
-        glass
-          ? "border-border/60 bg-[#F2EADF]/95 shadow-[0_6px_24px_-12px_rgba(60,40,20,0.25)] supports-[backdrop-filter]:bg-[#F2EADF]/70 supports-[backdrop-filter]:backdrop-blur-md supports-[backdrop-filter]:backdrop-saturate-150"
-          : "border-border bg-[#F2EADF]/90"
-      }`}
+      className="pointer-events-none sticky top-0 z-50 w-full px-3 pt-3 text-foreground sm:px-4 md:pt-4"
     >
-      <div className="mx-auto flex h-20 max-w-[1240px] items-center justify-between px-4 sm:px-6">
+      {/* Плавающая шапка-капсула: отступает от краёв, содержимое проезжает под ней и вокруг */}
+      <div
+        className={`pointer-events-auto mx-auto flex h-20 max-w-[1240px] items-center justify-between rounded-full border px-5 transition-[background-color,box-shadow,border-color,backdrop-filter] duration-300 ease-in-out sm:px-8 md:h-24 ${
+          glass
+            ? "border-border/60 bg-background/95 shadow-[0_10px_32px_-12px_rgba(0,0,0,0.7)] supports-[backdrop-filter]:bg-background/65 supports-[backdrop-filter]:backdrop-blur-md supports-[backdrop-filter]:backdrop-saturate-150"
+            : "border-border/70 bg-background/90 shadow-[0_8px_24px_-14px_rgba(0,0,0,0.6)] supports-[backdrop-filter]:bg-background/80 supports-[backdrop-filter]:backdrop-blur-sm"
+        }`}
+      >
         <Link
           to="/"
-          className="flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+          className="flex items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Главная страница"
         >
-          <Logo className="h-12 w-auto" />
+          <Logo className="h-14 w-auto md:h-[72px]" />
         </Link>
 
         <DesktopNavigation />
@@ -133,7 +137,7 @@ export default function Header() {
             onClick={() => setIsOpen((v) => !v)}
             aria-expanded={isOpen}
             aria-controls="mobile-menu"
-            className="text-foreground hover:bg-background/50 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded-full text-foreground hover:bg-background/50 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
             aria-label={isOpen ? "Закрыть меню" : "Открыть меню навигации"}
           >
             {isOpen ? <X className="size-6" /> : <Menu className="size-6" />}
@@ -141,20 +145,21 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Мобильное меню: мягкое раскрытие по высоте; закрытое — недоступно с клавиатуры */}
-      <div className="soft-reveal md:hidden" data-open={isOpen} inert={!isOpen}>
+      {/* Мобильное меню: отдельное скруглённое окошко под капсулой, мягкое раскрытие; закрытое — недоступно с клавиатуры */}
+      <div className="soft-reveal pointer-events-auto mx-auto mt-2 max-w-[1240px] md:hidden" data-open={isOpen} inert={!isOpen}>
         <nav
           id="mobile-menu"
           aria-label="Мобильная навигация"
           aria-hidden={!isOpen}
+          className="rounded-[28px] border border-border/70 bg-background/95 shadow-[0_10px_32px_-12px_rgba(0,0,0,0.7)] supports-[backdrop-filter]:bg-background/85 supports-[backdrop-filter]:backdrop-blur-md"
         >
-          <ul role="list" className="flex flex-col gap-1 border-t border-border px-4 py-2">
+          <ul role="list" className="flex flex-col gap-1 p-3">
             {NAV_ITEMS.map((item) => (
               <li key={item.id}>
                 <Link
                   to={item.href}
                   onClick={() => setIsOpen(false)}
-                  className="block rounded-md px-3 py-3 text-base font-medium text-foreground transition-colors hover:bg-background hover:text-primary"
+                  className="block rounded-full px-4 py-3 text-lg font-medium text-foreground transition-colors hover:bg-accent hover:text-primary"
                 >
                   {item.label}
                 </Link>

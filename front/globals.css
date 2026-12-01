@@ -982,31 +982,50 @@ html body[data-scroll-locked] {
 }
 
 /* --- Общий фон сайта ---
-   Исходник assets/background.webp тёмный (золотая ДНК на коричневом), поэтому
-   он осветляется фильтрами: тёмное поле становится светлым, спираль — мягким узором,
-   а слой multiply возвращает тёплый бежевый оттенок. Слой закреплён за окном
-   (position: fixed — работает и на iOS, в отличие от background-attachment: fixed).
+   assets/background.webp почти как есть (золотая ДНК на тёмно-коричневом), чуть приглушён,
+   чтобы не спорить с текстом. Закреплён за окном (position: fixed — работает и на iOS).
    Разделы поверх него полупрозрачны: у каждого своя тонировка. */
 .site-backdrop {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  isolation: isolate;
   overflow: hidden;
+  background: var(--background);
 }
 .site-backdrop__image {
   position: absolute;
   inset: 0;
   background: url("./assets/background.webp") 62% center / cover no-repeat;
-  filter: grayscale(1) invert(1) contrast(0.45) brightness(1.2);
+  filter: brightness(0.9) saturate(0.95);
   transform: translateZ(0);
 }
-.site-backdrop__warm {
-  position: absolute;
-  inset: 0;
-  background: rgb(250 241 226);
-  mix-blend-mode: multiply;
+
+/* --- Бежевые карточки товаров ---
+   Белый текст на бежевом: контраст ≥ 4.8:1 по всему градиенту. */
+.product-card-beige {
+  /* полупрозрачные: сквозь карточку видна общая подложка сайта */
+  background: linear-gradient(
+    160deg,
+    hsl(34 36% 41% / 0.82) 0%,
+    hsl(33 34% 37% / 0.82) 55%,
+    hsl(31 33% 33% / 0.82) 100%
+  );
+  color: #fff;
+  border-color: hsl(36 45% 72% / 0.28);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .product-card-beige {
+    backdrop-filter: blur(6px);
+  }
+}
+
+/* Тёмные кнопки (на бежевых карточках): тот же сдвиг градиента, но в тёмных тонах */
+.btn-gradient--dark {
+  --primary: hsl(30 28% 12%);
+  --primary-glow: hsl(32 30% 23%);
+  --primary-deep: hsl(28 30% 7%);
+  background-color: hsl(30 28% 12%);
 }
 
 /* --- Уважение к системной настройке «уменьшить движение» --- */
@@ -1025,6 +1044,23 @@ html body[data-scroll-locked] {
     opacity: 1;
     transform: none;
     animation: none;
+  }
+}
+
+/* Тёмная тема: градиент золотых кнопок (тёмный текст читается на всём градиенте, контраст ≥ 5:1).
+   html.dark специфичнее :root, поэтому перекрывает светлые значения выше. */
+html.dark {
+  --primary-glow: hsl(38 62% 74%);
+  --primary-deep: hsl(32 42% 50%);
+}
+
+/* Высота плавающей шапки (отступ сверху + капсула): для якорей и прилипающих элементов */
+:root {
+  --header-height: 100px;
+}
+@media (min-width: 768px) {
+  :root {
+    --header-height: 120px;
   }
 }
 

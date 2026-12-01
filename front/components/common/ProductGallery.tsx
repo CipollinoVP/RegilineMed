@@ -57,7 +57,7 @@ export default function ProductGallery({ images, alt, className }: ProductGaller
 
   return (
     <div
-      className={cn("bg-card rounded-md border border-border p-2 sm:p-4 shadow-sm", className)}
+      className={cn("bg-card rounded-[50px] border border-border p-3 sm:p-5 shadow-sm", className)}
       role="region"
       aria-roledescription="галерея"
       aria-label={`Фото: ${alt}`}
@@ -65,7 +65,7 @@ export default function ProductGallery({ images, alt, className }: ProductGaller
       onKeyDown={onKeyDown}
     >
       <div
-        className="relative aspect-[4/3] overflow-hidden rounded-sm bg-background select-none"
+        className="relative aspect-[4/3] overflow-hidden rounded-[34px] bg-background select-none"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
@@ -91,7 +91,7 @@ export default function ProductGallery({ images, alt, className }: ProductGaller
               type="button"
               onClick={prev}
               aria-label="Предыдущее фото"
-              className="absolute left-2 top-1/2 -translate-y-1/2 inline-flex size-10 items-center justify-center rounded-full bg-background/85 text-foreground shadow-sm border border-border/60 transition hover:bg-background hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex size-10 items-center justify-center rounded-full bg-background/85 text-foreground shadow-sm border border-border/60 transition hover:bg-background hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ChevronLeft className="size-5" aria-hidden="true" />
             </button>
@@ -99,12 +99,12 @@ export default function ProductGallery({ images, alt, className }: ProductGaller
               type="button"
               onClick={next}
               aria-label="Следующее фото"
-              className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex size-10 items-center justify-center rounded-full bg-background/85 text-foreground shadow-sm border border-border/60 transition hover:bg-background hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex size-10 items-center justify-center rounded-full bg-background/85 text-foreground shadow-sm border border-border/60 transition hover:bg-background hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ChevronRight className="size-5" aria-hidden="true" />
             </button>
             <span
-              className="absolute bottom-2 right-2 rounded-full bg-background/85 px-2.5 py-0.5 text-xs font-medium text-foreground tabular-nums border border-border/60"
+              className="absolute bottom-4 right-6 rounded-full bg-background/85 px-2.5 py-0.5 text-xs font-medium text-foreground tabular-nums border border-border/60"
               aria-live="polite"
             >
               {index + 1} / {count}
@@ -114,7 +114,7 @@ export default function ProductGallery({ images, alt, className }: ProductGaller
       </div>
 
       {count > 1 && (
-        <div ref={thumbsRef} className="mt-3 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Миниатюры">
+        <div ref={thumbsRef} className="mt-3 flex gap-2 overflow-x-auto px-3 pb-1" role="tablist" aria-label="Миниатюры">
           {images.map((src, i) => (
             <button
               key={src}
@@ -125,7 +125,7 @@ export default function ProductGallery({ images, alt, className }: ProductGaller
               aria-label={`Фото ${i + 1}`}
               onClick={() => go(i)}
               className={cn(
-                "relative h-16 w-20 shrink-0 overflow-hidden rounded-sm border bg-background transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "relative h-16 w-20 shrink-0 overflow-hidden rounded-xl border bg-background transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 i === index ? "border-primary ring-1 ring-primary" : "border-border opacity-70 hover:opacity-100"
               )}
             >

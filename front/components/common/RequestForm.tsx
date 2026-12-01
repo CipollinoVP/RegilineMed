@@ -94,11 +94,11 @@ export default function RequestForm({
         <CheckCircle2 className="size-10 text-primary" aria-hidden="true" />
         <p className="text-sm text-foreground/90">{successText}</p>
         <div className="mt-2 flex gap-2">
-          <Button variant="outline" size="sm" onClick={() => setDone(false)}>
+          <Button variant="outline" size="sm" className="rounded-full px-4" onClick={() => setDone(false)}>
             Отправить ещё одну заявку
           </Button>
           {onClose && (
-            <Button size="sm" onClick={onClose}>
+            <Button size="sm" className="rounded-full px-4" onClick={onClose}>
               Закрыть
             </Button>
           )}
@@ -242,7 +242,7 @@ export default function RequestForm({
         Нажимая кнопку, вы соглашаетесь на обработку персональных данных.
       </p>
 
-      <Button type="submit" disabled={submitting} className="w-full sm:w-auto min-h-11 px-8">
+      <Button type="submit" disabled={submitting} className="w-full sm:w-auto min-h-11 rounded-full px-8">
         {submitting ? (
           <>
             <Loader2 className="size-4 animate-spin mr-2" aria-hidden="true" />

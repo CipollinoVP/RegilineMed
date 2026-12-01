@@ -20,6 +20,10 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",
+        // тёмные кнопки для светлых/бежевых подложек (карточки товаров)
+        dark: "btn-gradient btn-gradient--dark text-[hsl(38_40%_92%)] shadow-sm hover:shadow-md",
+        darkOutline:
+          "border border-[hsl(30_28%_12%/0.6)] bg-[hsl(30_28%_12%/0.28)] text-white shadow-xs hover:bg-[hsl(30_28%_12%/0.5)]",
       },
       size: {
         default: "min-h-9 pointer-coarse:min-h-11 px-4 py-2 has-[>svg]:px-3",

@@ -58,7 +58,7 @@ function DataTable({ title, rows }: { title: string; rows?: TableData }) {
     return (
       <section className="mt-12">
         {heading}
-        <ol className="max-w-prose space-y-3 rounded-md border border-border bg-card p-5 sm:p-6 text-base text-foreground">
+        <ol className="max-w-prose space-y-3 rounded-[50px] border border-border bg-card px-8 py-8 sm:px-10 sm:py-9 text-base text-foreground">
           {items.map((item, i) => (
             <li key={i} className="flex gap-3 leading-relaxed">
               <span className="shrink-0 min-w-6 text-right font-semibold text-primary tabular-nums">{i + 1}.</span>
@@ -78,7 +78,8 @@ function DataTable({ title, rows }: { title: string; rows?: TableData }) {
   return (
     <section className="mt-12">
       {heading}
-      <div className="overflow-x-auto rounded-md border border-border bg-card">
+      <div className="rounded-[50px] border border-border bg-card p-3 sm:p-4">
+        <div className="overflow-x-auto rounded-[36px]">
         <table className="w-full text-sm">
           {hasHeader && (
             <thead className="bg-muted/60">
@@ -112,6 +113,7 @@ function DataTable({ title, rows }: { title: string; rows?: TableData }) {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     </section>
   );
@@ -122,8 +124,8 @@ function VideoBlock({ title, src, productName }: { title: string; src: string; p
     <section className="mt-12">
       <div aria-hidden="true" className="w-12 h-[1px] bg-border mb-3" />
       <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground mb-5">{title}</h2>
-      <div className="max-w-4xl overflow-hidden rounded-md border border-border bg-black shadow-sm">
-        <div className="relative aspect-video">
+      <div className="max-w-4xl rounded-[50px] border border-border bg-card p-2 sm:p-3 shadow-sm">
+        <div className="relative aspect-video overflow-hidden rounded-[40px] bg-black">
           {/* Код вставки плеера Yandex Cloud Video */}
           <iframe
             src={src}
@@ -243,7 +245,7 @@ export default function ProductDetail({ className }: ProductDetailProps) {
           )}
 
           <div className={`${images.length > 0 ? "lg:col-span-5" : "lg:col-span-12"} flex flex-col`}>
-            <Card className="bg-card text-card-foreground border-border shadow-sm p-6 sm:p-8">
+            <Card className="bg-card text-card-foreground border-border shadow-sm rounded-[50px] p-8 sm:p-10">
               <CardContent className="p-0 flex flex-col">
                 <div aria-hidden="true" className="w-12 h-[1px] bg-border mb-3" />
 

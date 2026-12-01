@@ -21,7 +21,7 @@ function CallbackModal({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md bg-card text-card-foreground border-border/40 shadow-xl">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg bg-card text-card-foreground border-border/40 shadow-xl">
         <DialogHeader>
           <DialogTitle className="text-xl font-medium tracking-tight">
             Заказ обратного звонка
@@ -30,12 +30,13 @@ function CallbackModal({
             Оставьте ваши контактные данные, и специалист свяжется с вами в рабочее время.
           </DialogDescription>
         </DialogHeader>
+        {/* Те же поля, что в консультации; отдельная ручка — письмо с темой «заказ обратного звонка» */}
         <RequestForm
-          source="contacts"
+          source="callback"
           idPrefix="callback"
-          withEmail={false}
-          withCommentary={false}
-          defaultCommentary="Заказ обратного звонка"
+          withOrganization
+          commentaryLabel="Комментарий"
+          commentaryPlaceholder="Удобное время для звонка или ваш вопрос"
           submitLabel="Заказать звонок"
           successText="Спасибо! Мы перезвоним вам в рабочее время."
           onClose={() => onOpenChange(false)}

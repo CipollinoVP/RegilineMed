@@ -790,6 +790,20 @@ async def send_mail_for_contacts(data: MainMailRequest, request: Request):
     )
 
 
+@app.post("/api/send_mail_from_callback")
+async def send_mail_for_callback(data: MainMailRequest, request: Request):
+    rows = base_rows(data) + [
+        ("Организация", data.organization or "—"),
+        ("Комментарий", data.commentary or "—"),
+    ]
+    return await process_mail(
+        request, data,
+        subject="Сайт: заказ обратного звонка",
+        intro="С сайта заказан обратный звонок.",
+        rows=rows,
+    )
+
+
 @app.post("/api/send_mail_from_product")
 async def send_mail_for_product(data: ProductMailRequest, request: Request):
     rows = [("Товар", data.product)] + base_rows(data) + [

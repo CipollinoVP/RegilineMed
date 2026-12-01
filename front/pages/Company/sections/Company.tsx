@@ -68,9 +68,9 @@ export default function Company() {
                   <li
                     key={title}
                     data-reveal
-                    className="flex flex-col rounded-md border border-border/80 bg-card p-5 sm:p-6 shadow-xs"
+                    className="flex flex-col rounded-[50px] border border-border/80 bg-card px-7 py-8 sm:px-8 sm:py-9 shadow-md"
                   >
-                    <span className="mb-4 inline-flex size-10 items-center justify-center rounded-md bg-primary/10 text-primary">
+                    <span className="mb-4 inline-flex size-11 items-center justify-center rounded-full bg-primary/15 text-primary">
                       <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
                     </span>
                     <h3 className="text-base font-semibold leading-snug tracking-tight text-foreground">
@@ -86,8 +86,8 @@ export default function Company() {
           </div>
 
           {/* Правая колонка: форма обращения, прилипает при прокрутке */}
-          <div className="lg:col-span-5 lg:sticky lg:top-28 animate-in fade-in slide-in-from-bottom-4 duration-500 delay-150 fill-mode-both">
-            <Card className="bg-card text-card-foreground border border-border/80 shadow-md rounded-md p-6 sm:p-8">
+          <div className="lg:col-span-5 lg:sticky lg:top-[calc(var(--header-height)+1rem)] animate-in fade-in slide-in-from-bottom-4 duration-500 delay-150 fill-mode-both">
+            <Card className="bg-card text-card-foreground border border-border/80 shadow-lg rounded-[50px] px-7 py-8 sm:px-10 sm:py-10">
               <CardContent className="p-0">
                 <div className="mb-6">
                   <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">

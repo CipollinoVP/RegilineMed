@@ -66,7 +66,7 @@ export default function NotFound() {
           </div>
           <Button
             type="submit"
-            className="h-11 bg-primary px-5 text-primary-foreground transition-colors hover:bg-primary/90"
+            className="h-11 rounded-full bg-primary px-5 text-primary-foreground transition-colors hover:bg-primary/90"
           >
             <Search className="size-4" aria-hidden="true" />
             <span>Найти</span>
@@ -75,7 +75,7 @@ export default function NotFound() {
 
         {/* Home Navigation Link */}
         <div className="mt-8">
-          <Button asChild variant="outline" className="border-border bg-card px-6 py-2.5 text-foreground hover:bg-muted">
+          <Button asChild variant="outline" className="rounded-full border-border bg-card px-6 py-2.5 text-foreground hover:bg-muted">
             <Link to="/">Вернуться на главную</Link>
           </Button>
         </div>

@@ -24,7 +24,7 @@ const contactRows: ContactRow[] = [
     type: "phone",
   },
   {
-    label: "",
+    label: "Дополнительный номер",
     value: "+7 (977) 789-91-07",
     to: "tel:+79777899107",
     type: "phone",
@@ -42,7 +42,7 @@ const contactRows: ContactRow[] = [
     type: "email",
   },
   {
-    label: "Электронная почта",
+    label: "",
     value: "ridgelinemed@yandex.com",
     to: "mailto:ridgelinemed@yandex.com",
     type: "email",
@@ -99,8 +99,8 @@ export default function Contacts() {
             </div>
           </div>
 
-          {/* Right Column: Contact Ledger (Columns 6–12) */}
-          <div className="lg:col-span-7 divide-y divide-border border-y border-border">
+          {/* Правая колонка: контакты на своей подложке (тон сайта, ~80% непрозрачности — рисунок фона едва просвечивает) */}
+          <div className="lg:col-span-7 divide-y divide-border rounded-[28px] border border-[hsl(36_45%_72%/0.22)] bg-card/80 px-5 sm:px-8 py-2 shadow-lg supports-[backdrop-filter]:backdrop-blur-sm">
             {contactRows.map((item, i) => (
               <div
                 key={i}
@@ -147,17 +147,32 @@ export default function Contacts() {
           </div>
         </div>
 
-        <div className="mt-14 lg:mt-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            <div className="lg:col-span-5">
-                <div aria-hidden="true" className="w-12 h-[1px] bg-border mb-3" />
-                    <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground mb-3">Как к нам добраться</h2>
-                    <iframe src="https://api-maps.yandex.ru/frame/v1/-/CXsB7S1S?**lang=en_RU**" width="560" height="400" frameborder="0"></iframe>
+        {/* Карта */}
+        <div className="mt-14 lg:mt-20">
+          <div aria-hidden="true" className="w-12 h-[1px] bg-border mb-3" />
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground mb-5">
+            Как к нам добраться
+          </h2>
+          {/* Рамка: бежевая полупрозрачная подложка в тон карточкам, слегка скруглённая */}
+          <div className="max-w-5xl rounded-[28px] border border-[hsl(36_45%_72%/0.3)] bg-[hsl(34_36%_41%/0.35)] p-2 shadow-lg supports-[backdrop-filter]:backdrop-blur-sm">
+            <div className="relative aspect-[4/3] sm:aspect-[16/9] overflow-hidden rounded-[20px] bg-muted">
+              <iframe
+                src="https://api-maps.yandex.ru/frame/v1/-/CXsB7S1S?lang=ru_RU"
+                title="Карта: как к нам добраться"
+                className="absolute inset-0 h-full w-full"
+                frameBorder={0}
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
             </div>
+          </div>
         </div>
 
         {/* Форма обращения */}
         <div className="mt-14 lg:mt-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          <div className="lg:col-span-5">
+          {/* На компьютере заголовок прилипает под шапкой, пока прокручивается форма */}
+          <div className="lg:col-span-5 lg:sticky lg:top-[calc(var(--header-height)+1rem)]">
             <div aria-hidden="true" className="w-12 h-[1px] bg-border mb-3" />
             <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground mb-3">
               Написать нам
@@ -167,7 +182,7 @@ export default function Contacts() {
               в рабочее время.
             </p>
           </div>
-          <div className="lg:col-span-7 rounded-md border border-border/80 bg-card p-6 sm:p-8 shadow-xs">
+          <div className="lg:col-span-7 rounded-[50px] border border-border/80 bg-card px-7 py-8 sm:px-10 sm:py-10 shadow-lg">
             <RequestForm
               source="contacts"
               idPrefix="contacts"

@@ -7,8 +7,16 @@ interface ProductThumbLinkProps {
   to: string;
   src: string;
   alt: string;
+  /** Анализаторы крупнее, реагенты заметно меньше — анализаторы главнее. */
+  variant?: "analyzer" | "reagent";
   className?: string;
 }
+
+/** Внутренний отступ рамки фото по типу товара. */
+export const THUMB_PADDING = {
+  analyzer: "p-[4%]",
+  reagent: "p-[16%]",
+} as const;
 
 /** Сколько длится эффект на фото перед переходом, мс. */
 const PRESS_DELAY = 250;
@@ -23,7 +31,7 @@ const prefersReducedMotion = () =>
  * эффект приближения (на телефоне тоже — по касанию), затем переход.
  * Ctrl/Cmd/Shift-клик и средняя кнопка открывают ссылку как обычно.
  */
-export default function ProductThumbLink({ to, src, alt, className }: ProductThumbLinkProps) {
+export default function ProductThumbLink({ to, src, alt, variant = "analyzer", className }: ProductThumbLinkProps) {
   const navigate = useNavigate();
   const [pressed, setPressed] = useState(false);
   const timer = useRef<number | null>(null);
@@ -51,7 +59,8 @@ export default function ProductThumbLink({ to, src, alt, className }: ProductThu
       aria-label={`Подробнее: ${alt}`}
       data-pressed={pressed}
       className={cn(
-        "product-thumb relative block aspect-[4/3] w-full overflow-hidden rounded-[26px] bg-muted cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        "product-thumb relative block aspect-[4/3] w-full overflow-hidden rounded-[26px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80",
+        THUMB_PADDING[variant],
         className
       )}
     >

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Link } from "@/components/common/Link";
@@ -46,6 +46,24 @@ export default function ProductsCatalog() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+
+  // Скользящая подложка фильтра: положение и ширина активной кнопки
+  const filterRef = useRef<HTMLDivElement | null>(null);
+  const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const group = filterRef.current;
+    if (!group) return;
+    const measure = () => {
+      const active = group.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (active) setPill({ left: active.offsetLeft, width: active.offsetWidth });
+    };
+    measure();
+    // пересчёт при изменении размеров (шрифт подгрузился, поворот телефона и т.п.)
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    ro?.observe(group);
+    return () => ro?.disconnect();
+  }, [filter]);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState("");
@@ -108,7 +126,25 @@ export default function ProductsCatalog() {
             Сертифицированные приборы и диагностические системы для клинических исследований.
           </p>
 
-          <div className="mt-8 inline-flex items-center rounded-md bg-muted p-1" role="group" aria-label="Фильтр каталога">
+        </div>
+
+
+        {/* Фильтр прилипает под плавающей шапкой (--header-height) на всю длину каталога */}
+        <div className="sticky top-[var(--header-height)] z-30 mt-8 flex justify-center py-2">
+          <div
+            ref={filterRef}
+            className="relative inline-flex items-center rounded-full border border-border/60 bg-background/70 p-1 shadow-lg supports-[backdrop-filter]:backdrop-blur-md"
+            role="group"
+            aria-label="Фильтр каталога"
+          >
+            {/* Золотая капсула переезжает под выбранный вариант */}
+            {pill && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-primary shadow-sm transition-[transform,width] duration-[450ms] ease-[cubic-bezier(0.625,0.05,0,1)] motion-reduce:transition-none"
+                style={{ width: pill.width, transform: `translateX(${pill.left}px)` }}
+              />
+            )}
             {FILTERS.map(({ value, label }) => (
               <Button
                 key={value}
@@ -117,9 +153,9 @@ export default function ProductsCatalog() {
                 size="sm"
                 aria-pressed={filter === value}
                 onClick={() => setFilter(value)}
-                className={`rounded px-4 py-2 text-sm font-medium transition-colors ${
+                className={`relative z-10 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300 hover:bg-transparent dark:hover:bg-transparent ${
                   filter === value
-                    ? "bg-primary text-primary-foreground shadow-xs hover:bg-primary hover:text-primary-foreground"
+                    ? `text-primary-foreground hover:text-primary-foreground ${pill ? "" : "bg-primary"}`
                     : "text-foreground hover:text-primary"
                 }`}
               >
@@ -147,7 +183,7 @@ export default function ProductsCatalog() {
             В этом разделе пока нет товаров.
           </p>
         ) : (
-          <div ref={gridRef} data-dim-group className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div ref={gridRef} data-dim-group className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {filteredProducts.map((product, idx) => (
               <article
                 key={`${product.type_product}-${product.id}`}
@@ -155,7 +191,7 @@ export default function ProductsCatalog() {
                 data-reveal
                 data-dim-item
                 data-product-card
-                className="group flex flex-col justify-between rounded-[50px] border border-border/80 bg-card p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                className="product-card-beige group flex flex-col justify-between rounded-[50px] border p-6 shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
               >
                 <div>
                   {product.photo && (
@@ -163,34 +199,35 @@ export default function ProductsCatalog() {
                       to={productUrl(product.type_product, product.id)}
                       src={mediaUrl(product.photo)}
                       alt={product.name}
+                      variant={product.type_product}
                     />
                   )}
 
-                  <span className="mt-5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                  <span className="mt-5 block text-xs font-semibold uppercase tracking-[0.08em] text-white/90">
                     {product.type_product === "analyzer" ? "Анализатор" : "Реагент"}
                   </span>
 
-                  <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground md:text-xl">
+                  <h2 className="mt-1 text-lg font-semibold tracking-tight text-white md:text-xl">
                     {product.name}
                   </h2>
 
                   {product.announce && (
-                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    <p className="mt-2 text-sm leading-relaxed text-white/90">
                       {product.announce}
                     </p>
                   )}
                 </div>
 
                 <div className="mt-6 flex flex-wrap items-center gap-3 pt-2">
-                  <Button variant="outline" size="sm" asChild className="flex-1 min-w-[110px]">
+                  <Button variant="darkOutline" size="sm" asChild className="flex-1 min-w-[110px] rounded-full">
                     <Link to={productUrl(product.type_product, product.id)}>Подробнее</Link>
                   </Button>
 
                   <Button
-                    variant="default"
+                    variant="dark"
                     size="sm"
                     onClick={() => openQuoteModal(product.name)}
-                    className="flex-1 min-w-[130px]"
+                    className="flex-1 min-w-[130px] rounded-full"
                   >
                     Запросить КП
                   </Button>

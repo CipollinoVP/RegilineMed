@@ -5,6 +5,7 @@ import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useStaggerReveal } from "@/hooks/useStaggerReveal";
+import { THUMB_PADDING } from "@/components/common/ProductThumbLink";
 import {
   getProducts,
   mediaUrl,
@@ -91,7 +92,7 @@ export default function SearchResults() {
               autoComplete="off"
               className="h-11 bg-card"
             />
-            <Button type="submit" className="h-11 px-5">
+            <Button type="submit" className="h-11 rounded-full px-5">
               <Search className="size-4" aria-hidden="true" />
               <span>Найти</span>
             </Button>
@@ -116,7 +117,7 @@ export default function SearchResults() {
                 ? <>По запросу <span className="font-medium text-foreground">«{searchPhrase}»</span> товаров не найдено. Попробуйте изменить формулировку.</>
                 : "Введите запрос, чтобы найти товар."}
             </p>
-            <Button asChild variant="outline">
+            <Button asChild variant="outline" className="rounded-full px-5">
               <Link to="/наша-продукция">Перейти в каталог</Link>
             </Button>
           </div>
@@ -133,10 +134,10 @@ export default function SearchResults() {
                   data-dim-item
                   data-product-card
                   to={productUrl(p.type_product, p.id)}
-                  className="group flex flex-col rounded-[50px] border border-border bg-card p-6 shadow-xs transition-shadow duration-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="product-card-beige group flex flex-col rounded-[50px] border p-6 shadow-md transition-shadow duration-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                 >
                   {p.photo && (
-                    <div className="product-thumb mb-5 w-full aspect-[4/3] overflow-hidden rounded-[26px] bg-muted">
+                    <div className={`product-thumb mb-5 w-full aspect-[4/3] overflow-hidden rounded-[26px] ${THUMB_PADDING[p.type_product]}`}>
                       <img
                         src={mediaUrl(p.photo)}
                         alt={p.name}
@@ -146,14 +147,14 @@ export default function SearchResults() {
                       />
                     </div>
                   )}
-                  <span className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                  <span className="text-xs font-semibold uppercase tracking-[0.08em] text-white/90">
                     {p.type_product === "analyzer" ? "Анализатор" : "Реагент"}
                   </span>
-                  <h2 className="mt-1 text-lg font-medium tracking-tight text-foreground group-hover:text-primary transition-colors">
+                  <h2 className="mt-1 text-lg font-medium tracking-tight text-white decoration-white/60 underline-offset-4 group-hover:underline">
                     {p.name}
                   </h2>
                   {p.announce && (
-                    <p className="mt-2 text-sm text-muted-foreground leading-relaxed line-clamp-3">{p.announce}</p>
+                    <p className="mt-2 text-sm text-white/90 leading-relaxed line-clamp-3">{p.announce}</p>
                   )}
                 </Link>
               ))}
