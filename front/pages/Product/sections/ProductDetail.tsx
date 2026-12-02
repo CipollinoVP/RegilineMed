@@ -13,6 +13,7 @@ import {
 import { Link } from "@/components/common/Link";
 import RequestForm from "@/components/common/RequestForm";
 import ProductGallery from "@/components/common/ProductGallery";
+import orderIcon from "@/assets/order.png";
 import {
   getProduct,
   mediaUrl,
@@ -156,15 +157,33 @@ function TextBlock({ title, text, className = "mt-12" }: { title: string; text?:
 /** Небольшая карточка со ссылкой на приказ; без ссылки не показывается. */
 function OrderCard({ url, title }: { url: string; title: string | null }) {
   return (
-    <aside className="rounded-[50px] border border-border bg-card text-card-foreground px-8 py-6 sm:px-10 shadow-sm">
-      <span className="block text-xs uppercase tracking-[0.08em] font-semibold text-muted-foreground mb-2">
-        Приказ
+    <aside className="flex items-center gap-4 rounded-[50px] border border-border bg-card text-card-foreground px-6 py-5 sm:px-8 shadow-sm">
+      {/* Иконка приказа: картинка чёрная, поэтому выводим её маской, окрашенной в золотой цвет сайта */}
+      <span
+        role="img"
+        aria-label="Приказ"
+        className="flex size-14 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10"
+      >
+        <span
+          aria-hidden="true"
+          className="size-8 bg-primary"
+          style={{
+            WebkitMaskImage: `url(${orderIcon})`,
+            maskImage: `url(${orderIcon})`,
+            WebkitMaskRepeat: "no-repeat",
+            maskRepeat: "no-repeat",
+            WebkitMaskPosition: "center",
+            maskPosition: "center",
+            WebkitMaskSize: "contain",
+            maskSize: "contain",
+          }}
+        />
       </span>
       <a
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-base leading-relaxed text-primary no-underline break-words transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+        className="min-w-0 text-base leading-relaxed text-primary no-underline break-words transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
       >
         {title || "Открыть приказ"}
       </a>

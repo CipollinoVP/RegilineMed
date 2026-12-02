@@ -112,7 +112,7 @@ export interface MailPayload {
   /** Ознакомлен с политикой обработки персональных данных. */
   agree_policy?: boolean;
   /** Дал согласие на обработку персональных данных. */
-  agree_personal_data?: boolean;
+  agree_terms?: boolean;
 }
 
 export async function sendMail(source: MailSource, payload: MailPayload): Promise<void> {

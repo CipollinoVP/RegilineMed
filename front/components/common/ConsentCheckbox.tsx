@@ -1,13 +1,9 @@
 import type { MouseEvent, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/**
- * Адреса документов по персональным данным.
- * Пока документов нет — "#": ссылки видны, но никуда не ведут.
- * Когда тексты появятся, достаточно поменять адреса здесь.
- */
-export const PD_POLICY_URL = "#";
-export const PD_CONSENT_URL = "#";
+/** Адреса документов, на которые ссылаются чекбоксы в формах. */
+export const PRIVACY_POLICY_URL = "/privacy-policy";
+export const TERMS_OF_USE_URL = "/terms";
 
 /** Ссылка на документ внутри подписи чекбокса: другим цветом, без подчёркивания. */
 export function ConsentLink({ href, children }: { href: string; children: ReactNode }) {

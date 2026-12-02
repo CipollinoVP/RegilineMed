@@ -5,7 +5,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { sendMail, errorMessage, type MailSource } from "@/lib/api";
-import ConsentCheckbox, { ConsentLink, PD_CONSENT_URL, PD_POLICY_URL } from "@/components/common/ConsentCheckbox";
+import ConsentCheckbox, {
+  ConsentLink,
+  PRIVACY_POLICY_URL,
+  TERMS_OF_USE_URL,
+} from "@/components/common/ConsentCheckbox";
 
 export interface RequestFormProps {
   /** Какая ручка бэкенда принимает заявку. */
@@ -55,7 +59,7 @@ export default function RequestForm({
   const [done, setDone] = useState(false);
   // Согласия по персональным данным: два отдельных обязательных чекбокса
   const [agreePolicy, setAgreePolicy] = useState(false);
-  const [agreeConsent, setAgreeConsent] = useState(false);
+  const [agreeTerms, setAgreeTerms] = useState(false);
   const [consentTouched, setConsentTouched] = useState(false);
 
   const set = (key: keyof typeof EMPTY) => (
@@ -72,10 +76,10 @@ export default function RequestForm({
     if (emailRequired && !values.email.trim()) return setError("Пожалуйста, укажите email.");
     if (organizationRequired && !values.organization.trim())
       return setError("Пожалуйста, укажите организацию.");
-    if (!agreePolicy || !agreeConsent) {
+    if (!agreePolicy || !agreeTerms) {
       setConsentTouched(true);
       return setError(
-        "Пожалуйста, подтвердите ознакомление с политикой обработки персональных данных и дайте согласие на их обработку."
+        "Пожалуйста, подтвердите ознакомление с политикой конфиденциальности и примите пользовательское соглашение."
       );
     }
 
@@ -90,12 +94,12 @@ export default function RequestForm({
         product,
         website: values.website,
         agree_policy: agreePolicy,
-        agree_personal_data: agreeConsent,
+        agree_terms: agreeTerms,
       });
       setDone(true);
       setValues(EMPTY);
       setAgreePolicy(false);
-      setAgreeConsent(false);
+      setAgreeTerms(false);
       setConsentTouched(false);
     } catch (err) {
       setError(errorMessage(err));
@@ -259,31 +263,31 @@ export default function RequestForm({
       )}
 
       <fieldset className="space-y-3">
-        <legend className="sr-only">Персональные данные</legend>
+        <legend className="sr-only">Документы сайта</legend>
         <ConsentCheckbox
           id={id("agree-policy")}
           checked={agreePolicy}
           onChange={(v) => {
             setAgreePolicy(v);
-            if (v && agreeConsent) setError(null);
+            if (v && agreeTerms) setError(null);
           }}
           invalid={consentTouched && !agreePolicy}
         >
           Я ознакомлен(а) с{" "}
-          <ConsentLink href={PD_POLICY_URL}>политикой обработки персональных данных</ConsentLink>
+          <ConsentLink href={PRIVACY_POLICY_URL}>политикой конфиденциальности</ConsentLink>
           <span className="text-destructive" aria-hidden="true"> *</span>
         </ConsentCheckbox>
         <ConsentCheckbox
-          id={id("agree-consent")}
-          checked={agreeConsent}
+          id={id("agree-terms")}
+          checked={agreeTerms}
           onChange={(v) => {
-            setAgreeConsent(v);
+            setAgreeTerms(v);
             if (v && agreePolicy) setError(null);
           }}
-          invalid={consentTouched && !agreeConsent}
+          invalid={consentTouched && !agreeTerms}
         >
-          Я даю{" "}
-          <ConsentLink href={PD_CONSENT_URL}>согласие на обработку персональных данных</ConsentLink>
+          Я принимаю условия{" "}
+          <ConsentLink href={TERMS_OF_USE_URL}>пользовательского соглашения</ConsentLink>
           <span className="text-destructive" aria-hidden="true"> *</span>
         </ConsentCheckbox>
       </fieldset>

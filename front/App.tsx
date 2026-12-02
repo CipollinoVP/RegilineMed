@@ -9,6 +9,8 @@ import ContactPage from "./pages/Contact/Contact"
 import ProductPage from "./pages/Product/Product"
 import SearchTemplatePage from "./templates/SearchTemplate/SearchTemplate"
 import NotFoundTemplatePage from "./templates/NotFoundTemplate/NotFoundTemplate"
+import PrivacyPolicyPage from "./pages/Legal/PrivacyPolicy"
+import TermsOfUsePage from "./pages/Legal/TermsOfUse"
 
 function ScrollToTop() {
     const { pathname, search } = useLocation();
@@ -34,6 +36,10 @@ function AppRoutes() {
             <Route path="/контакты" element={<ContactPage />} />
             <Route path="/ProductPage" element={<ProductPage />} />
             <Route path="/страница-товара" element={<ProductPage />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/политика-конфиденциальности" element={<PrivacyPolicyPage />} />
+            <Route path="/terms" element={<TermsOfUsePage />} />
+            <Route path="/пользовательское-соглашение" element={<TermsOfUsePage />} />
             <Route path="/search" element={<SearchTemplatePage />} />
             <Route path="/search/:query" element={<SearchTemplatePage />} />
             <Route path="/404" element={<NotFoundTemplatePage />} />

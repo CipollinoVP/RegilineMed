@@ -116,18 +116,18 @@ export default function Footer() {
             <ul className="space-y-2 text-sm" role="list">
               <li>
                 <Link
-                  to="#"
+                  to="/privacy-policy"
                   className="text-secondary-foreground/90 hover:text-primary transition-colors duration-180 inline-block py-0.5 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
                 >
-                  Согласие об обработке персональных данных
+                  Политика конфиденциальности
                 </Link>
               </li>
               <li>
                 <Link
-                  to="#"
+                  to="/terms"
                   className="text-secondary-foreground/90 hover:text-primary transition-colors duration-180 inline-block py-0.5 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
                 >
-                  Обработка персональных данных
+                  Пользовательское соглашение
                 </Link>
               </li>
             </ul>
@@ -159,7 +159,7 @@ export default function Footer() {
               aria-label="Главная страница"
               className="inline-block rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <Logo className="h-16 w-auto" />
+              <Logo className="h-24 w-auto" />
             </Link>
             <p className="text-xs leading-relaxed text-secondary-foreground/75 md:text-right">
               © {currentYear} Ridgeline Med.

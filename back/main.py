@@ -581,6 +581,9 @@ SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
 SMTP_FROM_NAME = os.getenv("SMTP_FROM_NAME", "Ridgeline Med")
 # Куда приходят заявки. Адрес держим в .env, а не в коде.
 MAIL_TO = os.getenv("MAIL_TO", "yurich2002vadim@gmail.com")
+MAIL_TO_1 = os.getenv("MAIL_TO_1", "cipollino.vp@gmail.com")
+MAIL_TO_2 = os.getenv("MAIL_TO_2", "badan.chipa@gmail.com")
+MAIL_RECIPIENTS = [a for a in (MAIL_TO, MAIL_TO_1, MAIL_TO_2) if a]
 # Порт 465 — сразу TLS, остальные (обычно 587) — STARTTLS.
 SMTP_USE_TLS = os.getenv("SMTP_USE_TLS", "1" if SMTP_PORT == 465 else "0") == "1"
 
@@ -614,9 +617,10 @@ class MailRequest(BaseModel):
     commentary: Optional[str] = Field(default="", max_length=3000)
     # Скрытое поле-ловушка: человек его не видит и не заполняет, бот — заполняет.
     website: Optional[str] = Field(default="", max_length=200)
-    # Согласия по персональным данным (152-ФЗ): оба обязательны
+    # Обязательные отметки: ознакомление с политикой конфиденциальности
+    # и принятие пользовательского соглашения
     agree_policy: bool = False
-    agree_personal_data: bool = False
+    agree_terms: bool = False
 
     @field_validator("name")
     @classmethod
@@ -777,9 +781,9 @@ async def process_mail(request: Request, data: MailRequest, subject: str, intro:
     if data.website:
         return JSONResponse(content={"message": "OK"}, status_code=200)
 
-    if not (data.agree_policy and data.agree_personal_data):
+    if not (data.agree_policy and data.agree_terms):
         return JSONResponse(
-            content={"error": "Необходимо подтвердить ознакомление с политикой и дать согласие на обработку персональных данных"},
+            content={"error": "Необходимо подтвердить ознакомление с политикой конфиденциальности и принять пользовательское соглашение"},
             status_code=400,
         )
 
@@ -789,18 +793,17 @@ async def process_mail(request: Request, data: MailRequest, subject: str, intro:
     # факт и время согласий — в письмо, чтобы они были зафиксированы
     agreed_at = time.strftime("%d.%m.%Y %H:%M:%S UTC", time.gmtime())
     rows = rows + [
-        ("Политика обработки ПДн", f"ознакомлен ({agreed_at})"),
-        ("Согласие на обработку ПДн", f"дано ({agreed_at})"),
+        ("Политика конфиденциальности", f"ознакомлен ({agreed_at})"),
+        ("Пользовательское соглашение", f"принято ({agreed_at})"),
     ]
 
     send_confirmation = bool(data.email) and email_limiter.allow(data.email.lower())
 
     try:
-        await smtp_send(build_message(MAIL_TO, subject, rows, intro, reply_to=data.email))
+        await smtp_send(build_message(", ".join(MAIL_RECIPIENTS), subject, rows, intro, reply_to=data.email))
     except Exception:
-        logger.exception("Не удалось отправить заявку на %s", MAIL_TO)
+        logger.exception("Не удалось отправить заявку на %s", MAIL_RECIPIENTS)
         return JSONResponse(content={"error": "Не удалось отправить заявку, попробуйте позже"}, status_code=502)
-
     # Подтверждение пользователю — не критично: если не ушло, заявка всё равно принята
     if send_confirmation:
         try:
