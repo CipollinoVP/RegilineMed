@@ -16,6 +16,7 @@ import ProductGallery from "@/components/common/ProductGallery";
 import {
   getProduct,
   mediaUrl,
+  safeExternalUrl,
   safeVideoUrl,
   type ProductDetail as ProductData,
   type ProductType,
@@ -142,13 +143,32 @@ function VideoBlock({ title, src, productName }: { title: string; src: string; p
   );
 }
 
-function TextBlock({ title, text }: { title: string; text?: string }) {
+function TextBlock({ title, text, className = "mt-12" }: { title: string; text?: string; className?: string }) {
   if (!text) return null;
   return (
-    <section className="mt-12">
+    <section className={className}>
       <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground mb-4">{title}</h2>
       <p className="text-base text-muted-foreground leading-relaxed whitespace-pre-line max-w-prose">{text}</p>
     </section>
+  );
+}
+
+/** Небольшая карточка со ссылкой на приказ; без ссылки не показывается. */
+function OrderCard({ url, title }: { url: string; title: string | null }) {
+  return (
+    <aside className="rounded-[50px] border border-border bg-card text-card-foreground px-8 py-6 sm:px-10 shadow-sm">
+      <span className="block text-xs uppercase tracking-[0.08em] font-semibold text-muted-foreground mb-2">
+        Приказ
+      </span>
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-base leading-relaxed text-primary no-underline break-words transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+      >
+        {title || "Открыть приказ"}
+      </a>
+    </aside>
   );
 }
 
@@ -230,6 +250,10 @@ export default function ProductDetail({ className }: ProductDetailProps) {
   // Титульное фото первым, затем дополнительные (без повторов)
   const images = [...new Set([product.photo, ...(product.add_photo || [])].filter(Boolean))].map((p) => mediaUrl(p));
   const videoUrl = safeVideoUrl(product.video);
+  const orderUrl = safeExternalUrl(product.order_url);
+  // С карточкой приказа описание встаёт в левую колонку под галерею, а карточка —
+  // в правую под основную карточку, поэтому по высоте они могут идти рядом.
+  const sideBySide = Boolean(orderUrl) && images.length > 0;
 
   return (
     <section id="товар" data-nav="light" className={wrapper}>
@@ -241,7 +265,11 @@ export default function ProductDetail({ className }: ProductDetailProps) {
             </div>
           )}
 
-          <div className={`${images.length > 0 ? "lg:col-span-5" : "lg:col-span-12"} flex flex-col`}>
+          <div
+            className={`${images.length > 0 ? "lg:col-span-5" : "lg:col-span-12"} ${
+              sideBySide ? "lg:col-start-8 lg:row-span-2 lg:row-start-1" : ""
+            } flex flex-col gap-6`}
+          >
             <Card className="bg-card text-card-foreground border-border shadow-sm rounded-[50px] p-8 sm:p-10">
               <CardContent className="p-0 flex flex-col">
                 <span className="text-xs uppercase tracking-[0.08em] font-semibold text-muted-foreground mb-2">
@@ -277,10 +305,20 @@ export default function ProductDetail({ className }: ProductDetailProps) {
                 </Button>
               </CardContent>
             </Card>
+
+            {orderUrl && <OrderCard url={orderUrl} title={product.order_title} />}
           </div>
+
+          {sideBySide && (
+            <TextBlock
+              title="Описание"
+              text={product.description}
+              className="mt-4 lg:col-span-7 lg:col-start-1 lg:row-start-2 lg:mt-2"
+            />
+          )}
         </div>
 
-        <TextBlock title="Описание" text={product.description} />
+        {!sideBySide && <TextBlock title="Описание" text={product.description} />}
         {videoUrl && <VideoBlock title="Пример работы" src={videoUrl} productName={product.name} />}
         {!isAnalyzer && <TextBlock title="Принцип метода" text={product.principle} />}
         <DataTable title="Ключевые преимущества" rows={product.preferences} />

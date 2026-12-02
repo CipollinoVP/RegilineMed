@@ -50,6 +50,18 @@ export function extractVideoUrl(value) {
   }
 }
 
+/** Ссылка на приказ: пусто -> null, иначе только http(s); некорректное -> false. */
+export function normalizeOrderUrl(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return null;
+  try {
+    const u = new URL(raw);
+    return u.protocol === "https:" || u.protocol === "http:" ? raw : false;
+  } catch {
+    return false;
+  }
+}
+
 export function mediaUrl(path) {
   if (!path) return "";
   return `${API_URL}/${String(path).replace(/^\/+/, "")}`;

@@ -35,6 +35,9 @@ export interface ProductDetail {
   add_photo: string[];
   /** Ссылка на плеер Yandex Cloud Video или null. */
   video: string | null;
+  /** Приказ: ссылка (http/https) и её текст; оба могут быть null. */
+  order_url: string | null;
+  order_title: string | null;
   name: string;
   announce: string;
   short_description: string;
@@ -64,6 +67,17 @@ export function safeVideoUrl(url?: string | null): string | null {
     const u = new URL(url);
     if (u.protocol !== "https:" || u.hostname !== VIDEO_HOST || !u.pathname.startsWith("/player/")) return null;
     return u.toString();
+  } catch {
+    return null;
+  }
+}
+
+/** Внешняя ссылка, если это http(s), иначе null — в href не попадёт javascript: и подобное. */
+export function safeExternalUrl(url?: string | null): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" || u.protocol === "http:" ? u.toString() : null;
   } catch {
     return null;
   }

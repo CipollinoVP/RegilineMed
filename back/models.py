@@ -25,6 +25,9 @@ class Analyzer(Base):
     video: Mapped[Optional[str]] = mapped_column(String(1023), nullable=True)
     # JSON-список путей к дополнительным фото: ["media/....webp", ...]
     add_photo: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    # Приказ: ссылка (http/https) и название; карточка на сайте показывается, только если есть ссылка
+    order_url: Mapped[Optional[str]] = mapped_column(String(1023), nullable=True)
+    order_title: Mapped[Optional[str]] = mapped_column(String(1023), nullable=True)
 
 class Reagent(Base):
     __tablename__ = "reagent"
@@ -44,3 +47,6 @@ class Reagent(Base):
     video: Mapped[Optional[str]] = mapped_column(String(1023), nullable=True)
     # JSON-список путей к дополнительным фото: ["media/....webp", ...]
     add_photo: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    # Приказ: ссылка (http/https) и название; карточка на сайте показывается, только если есть ссылка
+    order_url: Mapped[Optional[str]] = mapped_column(String(1023), nullable=True)
+    order_title: Mapped[Optional[str]] = mapped_column(String(1023), nullable=True)

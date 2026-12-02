@@ -141,6 +141,8 @@ def product_detail(product, type_product: str) -> dict:
         "photo": product.photo_path,
         "add_photo": parse_photo_list(product.add_photo),
         "video": product.video or None,
+        "order_url": product.order_url or None,
+        "order_title": product.order_title or None,
     }
     for field in TEXT_FIELDS[type_product]:
         result[field] = getattr(product, field)
@@ -260,6 +262,40 @@ def normalize_video(value) -> Optional[str]:
     return urlunsplit(("https", VIDEO_HOST, url.path, url.query, ""))
 
 
+# --- Приказ: ссылка и название, оба необязательные -----------------------------
+
+ORDER_FIELDS = ("order_url", "order_title")
+MAX_ORDER_LEN = 1000
+
+
+def normalize_order_url(value) -> Optional[str]:
+    """Пустое значение -> None. Ссылка попадает в href на сайте, поэтому только http(s)."""
+    if value is None:
+        return None
+    value = str(value).strip()
+    if not value:
+        return None
+    try:
+        url = urlsplit(value)
+    except ValueError:
+        raise BadRequest("Некорректная ссылка на приказ")
+    if url.scheme not in ("http", "https") or not url.hostname or len(value) > MAX_ORDER_LEN:
+        raise BadRequest("Ссылка на приказ должна начинаться с http:// или https://")
+    return value
+
+
+def normalize_order_title(value) -> Optional[str]:
+    if value is None:
+        return None
+    value = str(value).strip()
+    if len(value) > MAX_ORDER_LEN:
+        raise BadRequest(f"Название приказа длиннее {MAX_ORDER_LEN} символов")
+    return value or None
+
+
+ORDER_NORMALIZERS = {"order_url": normalize_order_url, "order_title": normalize_order_title}
+
+
 def real_files(files: Optional[list[UploadFile]]) -> list[UploadFile]:
     return [f for f in (files or []) if f is not None and f.filename]
 
@@ -293,7 +329,7 @@ def add_product(
         tech_characteristics: Optional[UploadFile] = File(None),
     ):
     """
-    - data: json с текстовыми полями и необязательным "video";
+    - data: json с текстовыми полями и необязательными "video", "order_url", "order_title";
     - photo: титульное фото;
     - add_photos: любое количество дополнительных фото (поле повторяется).
     """
@@ -328,6 +364,8 @@ def add_product(
         if not fields["name"]:
             raise BadRequest("Поле name обязательно")
         fields["video"] = normalize_video(data_lib.get("video"))
+        for field in ORDER_FIELDS:
+            fields[field] = ORDER_NORMALIZERS[field](data_lib.get(field))
 
         for field in CSV_FIELDS[type_product]:
             fields[field] = csv_to_json(csv_files[field], field)
@@ -398,7 +436,8 @@ def edit_product(
     ):
     """
     Частичное редактирование товара. Меняется только то, что передано:
-    - data: json с любыми текстовыми полями товара и "video" (null или "" — убрать видео);
+    - data: json с любыми текстовыми полями товара, "video", "order_url", "order_title"
+      (null или "" — убрать значение);
     - photo: новое титульное фото (старое удаляется);
     - add_photo_keep: json-список уже загруженных доп. фото, которые нужно оставить,
       в нужном порядке; не вошедшие удаляются. Не передан — оставить все как есть;
@@ -432,13 +471,15 @@ def edit_product(
             if not isinstance(data_lib, dict):
                 raise BadRequest("Поле data должно быть json-объектом")
 
-            unknown = set(data_lib) - set(TEXT_FIELDS[type_product]) - {"video"}
+            unknown = set(data_lib) - set(TEXT_FIELDS[type_product]) - {"video", *ORDER_FIELDS}
             if unknown:
                 raise BadRequest(f"Неизвестные поля для {type_product}: {', '.join(sorted(unknown))}")
 
             for field, value in data_lib.items():
                 if field == "video":
                     updates["video"] = normalize_video(value)
+                elif field in ORDER_NORMALIZERS:
+                    updates[field] = ORDER_NORMALIZERS[field](value)
                 else:
                     updates[field] = "" if value is None else str(value).strip()
             if "name" in updates and not updates["name"]:

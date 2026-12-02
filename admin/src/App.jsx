@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   api,
   extractVideoUrl,
+  normalizeOrderUrl,
   mediaUrl,
   LABELS,
   MULTILINE,
@@ -238,7 +239,7 @@ function ProductList({ auth, onEdit, onAuthError }) {
 function emptyProduct(type) {
   const data = Object.fromEntries(TEXT_FIELDS[type].map((f) => [f, ""]));
   const tables = Object.fromEntries(TABLE_FIELDS[type].map((f) => [f, []]));
-  return { data, tables, photo: "", video: "", extra: [] };
+  return { data, tables, photo: "", video: "", order_url: "", order_title: "", extra: [] };
 }
 
 function fromApi(type, d) {
@@ -247,6 +248,8 @@ function fromApi(type, d) {
     tables: Object.fromEntries(TABLE_FIELDS[type].map((f) => [f, Array.isArray(d[f]) ? d[f] : []])),
     photo: d.photo,
     video: d.video || "",
+    order_url: d.order_url || "",
+    order_title: d.order_title || "",
     // доп. фото: уже загруженные ({path}) и новые ({file, url}) в одном списке, порядок = порядок показа
     extra: (d.add_photo || []).map((path) => ({ key: path, path })),
   };
@@ -295,6 +298,10 @@ function ProductForm({ auth, type, id, onDone, onAuthError, onCreated }) {
     setProduct((p) => ({ ...p, video: value }));
     touch();
   };
+  const setOrder = (field, value) => {
+    setProduct((p) => ({ ...p, [field]: value }));
+    touch();
+  };
   const pickPhoto = (e) => {
     const file = e.target.files?.[0] || null;
     setPhotoFile(file);
@@ -339,7 +346,14 @@ function ProductForm({ auth, type, id, onDone, onAuthError, onCreated }) {
     if (product.video.trim() && !videoUrl) {
       return setError("Ссылка на видео должна вести на плеер Yandex Cloud Video (https://runtime.video.cloud.yandex.net/player/...)");
     }
-    const data = { ...product.data, video: videoUrl };
+    const orderUrl = normalizeOrderUrl(product.order_url);
+    if (orderUrl === false) return setError("Ссылка на приказ должна начинаться с http:// или https://");
+    const data = {
+      ...product.data,
+      video: videoUrl,
+      order_url: orderUrl,
+      order_title: product.order_title.trim() || null,
+    };
 
     // Сервер добавляет новые фото в конец списка, поэтому после сохранения
     // восстанавливаем нужный порядок вторым запросом, если новые стоят не в конце.
@@ -467,6 +481,29 @@ function ProductForm({ auth, type, id, onDone, onAuthError, onCreated }) {
               allow="autoplay; fullscreen; encrypted-media; accelerometer; gyroscope; picture-in-picture; clipboard-write; web-share; screen-wake-lock"
             />
           </div>
+        )}
+      </section>
+
+      <section className="card">
+        <h2>Приказ</h2>
+        <label>
+          Ссылка на приказ
+          <input
+            type="url"
+            value={product.order_url}
+            placeholder="https://..."
+            onChange={(e) => setOrder("order_url", e.target.value)}
+          />
+        </label>
+        <label>
+          Название приказа (текст ссылки)
+          <input value={product.order_title} onChange={(e) => setOrder("order_title", e.target.value)} />
+        </label>
+        <p className="hint">
+          Пустая ссылка — карточки приказа на сайте не будет. Без названия ссылка подпишется «Открыть приказ».
+        </p>
+        {product.order_url.trim() && normalizeOrderUrl(product.order_url) === false && (
+          <div className="error">Ссылка должна начинаться с http:// или https://</div>
         )}
       </section>
 

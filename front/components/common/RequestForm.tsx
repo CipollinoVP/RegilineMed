@@ -166,7 +166,7 @@ export default function RequestForm({
             readOnly
             disabled
             value={product}
-            className="bg-muted text-muted-foreground cursor-not-allowed text-sm"
+            className="min-h-11 rounded-full px-5 bg-muted text-muted-foreground cursor-not-allowed text-sm"
           />
         </div>
       )}
@@ -177,6 +177,7 @@ export default function RequestForm({
             Организация {organizationRequired && star}
           </Label>
           <Input
+            className="min-h-11 rounded-full px-5"
             id={id("organization")}
             maxLength={255}
             autoComplete="organization"
@@ -192,6 +193,7 @@ export default function RequestForm({
           Ваше имя {star}
         </Label>
         <Input
+          className="min-h-11 rounded-full px-5"
           id={id("name")}
           required
           maxLength={100}
@@ -208,6 +210,7 @@ export default function RequestForm({
             Телефон {star}
           </Label>
           <Input
+            className="min-h-11 rounded-full px-5"
             id={id("phone")}
             type="tel"
             required
@@ -225,6 +228,7 @@ export default function RequestForm({
               Электронная почта {emailRequired && star}
             </Label>
             <Input
+              className="min-h-11 rounded-full px-5"
               id={id("email")}
               type="email"
               maxLength={254}
@@ -249,7 +253,7 @@ export default function RequestForm({
             value={values.commentary}
             onChange={set("commentary")}
             placeholder={commentaryPlaceholder}
-            className="resize-y text-sm"
+            className="min-h-24 resize-y rounded-[24px] px-5 py-3 text-sm"
           />
         </div>
       )}
