@@ -112,7 +112,6 @@ export default function ProductsCatalog() {
     >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
         <div className="flex flex-col items-center text-center">
-          <div aria-hidden="true" className="mb-3 h-[1px] w-12 bg-border" />
 
           <span className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
             Каталог оборудования
@@ -193,26 +192,28 @@ export default function ProductsCatalog() {
                 data-product-card
                 className="product-card-beige group flex flex-col justify-between rounded-[50px] border p-6 shadow-md"
               >
-                <div>
+                <div className="flex flex-col items-start">
+                  {/* Название — в капсуле, под ним тип товара */}
+                  <h2 className="self-center text-center rounded-full border border-white/35 bg-black/15 px-5 py-2 text-lg font-semibold leading-snug tracking-tight text-white md:text-xl">
+                    {product.name}
+                  </h2>
+
+                  <span className="mt-3 block self-center px-1 text-center text-xs font-semibold uppercase tracking-[0.08em] text-white/90">
+                    {product.type_product === "analyzer" ? "Анализатор" : "Реагент"}
+                  </span>
+
                   {product.photo && (
                     <ProductThumbLink
                       to={productUrl(product.type_product, product.id)}
                       src={mediaUrl(product.photo)}
                       alt={product.name}
                       variant={product.type_product}
+                      className="mt-4"
                     />
                   )}
 
-                  <span className="mt-5 block text-xs font-semibold uppercase tracking-[0.08em] text-white/90">
-                    {product.type_product === "analyzer" ? "Анализатор" : "Реагент"}
-                  </span>
-
-                  <h2 className="mt-1 text-lg font-semibold tracking-tight text-white md:text-xl">
-                    {product.name}
-                  </h2>
-
                   {product.announce && (
-                    <p className="mt-2 text-sm leading-relaxed text-white/90">
+                    <p className="mt-4 px-1 text-sm leading-relaxed text-white/90">
                       {product.announce}
                     </p>
                   )}

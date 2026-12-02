@@ -95,6 +95,10 @@ export interface MailPayload {
   product?: string;
   /** Скрытое поле-ловушка для ботов, у людей всегда пустое. */
   website?: string;
+  /** Ознакомлен с политикой обработки персональных данных. */
+  agree_policy?: boolean;
+  /** Дал согласие на обработку персональных данных. */
+  agree_personal_data?: boolean;
 }
 
 export async function sendMail(source: MailSource, payload: MailPayload): Promise<void> {

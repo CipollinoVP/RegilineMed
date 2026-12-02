@@ -67,7 +67,6 @@ export default function SearchResults() {
     >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
         <header className="mb-10 md:mb-14">
-          <div aria-hidden="true" className="h-[1px] w-12 bg-border mb-3" />
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
             {searchPhrase ? (
               <>
@@ -136,8 +135,15 @@ export default function SearchResults() {
                   to={productUrl(p.type_product, p.id)}
                   className="product-card-beige group flex flex-col rounded-[50px] border p-6 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                 >
+                  {/* Название — в капсуле, под ним тип товара */}
+                  <h2 className="self-center text-center rounded-full border border-white/35 bg-black/15 px-5 py-2 text-lg font-semibold leading-snug tracking-tight text-white md:text-xl decoration-white/60 underline-offset-4 group-hover:underline">
+                    {p.name}
+                  </h2>
+                  <span className="mt-3 self-center px-1 text-center text-xs font-semibold uppercase tracking-[0.08em] text-white/90">
+                    {p.type_product === "analyzer" ? "Анализатор" : "Реагент"}
+                  </span>
                   {p.photo && (
-                    <div className={`product-thumb mb-5 w-full aspect-[4/3] overflow-hidden rounded-[26px] ${THUMB_PADDING[p.type_product]}`}>
+                    <div className={`product-thumb mt-4 w-full aspect-[4/3] overflow-hidden rounded-[26px] ${THUMB_PADDING[p.type_product]}`}>
                       <img
                         src={mediaUrl(p.photo)}
                         alt={p.name}
@@ -147,14 +153,8 @@ export default function SearchResults() {
                       />
                     </div>
                   )}
-                  <span className="text-xs font-semibold uppercase tracking-[0.08em] text-white/90">
-                    {p.type_product === "analyzer" ? "Анализатор" : "Реагент"}
-                  </span>
-                  <h2 className="mt-1 text-lg font-medium tracking-tight text-white decoration-white/60 underline-offset-4 group-hover:underline">
-                    {p.name}
-                  </h2>
                   {p.announce && (
-                    <p className="mt-2 text-sm text-white/90 leading-relaxed line-clamp-3">{p.announce}</p>
+                    <p className="mt-4 px-1 text-sm text-white/90 leading-relaxed line-clamp-3">{p.announce}</p>
                   )}
                 </Link>
               ))}

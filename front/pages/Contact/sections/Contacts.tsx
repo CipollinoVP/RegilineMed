@@ -60,11 +60,6 @@ export default function Contacts() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Column: Context, Heading, Hours (Columns 1–5) */}
           <div className="lg:col-span-5 flex flex-col">
-            {/* Signature kit: sand-hairline */}
-            <div
-              aria-hidden="true"
-              className="w-12 h-[1px] bg-border mb-3"
-            />
 
             <span className="text-xs uppercase tracking-[0.08em] font-semibold text-muted-foreground mb-3">
               Связь с нами
@@ -149,7 +144,6 @@ export default function Contacts() {
 
         {/* Карта */}
         <div className="mt-14 lg:mt-20">
-          <div aria-hidden="true" className="w-12 h-[1px] bg-border mb-3" />
           <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground mb-5">
             Как к нам добраться
           </h2>
@@ -173,7 +167,6 @@ export default function Contacts() {
         <div className="mt-14 lg:mt-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* На компьютере заголовок прилипает под шапкой, пока прокручивается форма */}
           <div className="lg:col-span-5 lg:sticky lg:top-[calc(var(--header-height)+1rem)]">
-            <div aria-hidden="true" className="w-12 h-[1px] bg-border mb-3" />
             <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground mb-3">
               Написать нам
             </h2>

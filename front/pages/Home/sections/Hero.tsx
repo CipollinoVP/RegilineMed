@@ -17,11 +17,6 @@ export default function Hero() {
               Поставки для in vitro диагностики
             </p>
 
-            {/* Signature Sand Hairline Kit Item */}
-            <div
-              aria-hidden="true"
-              className="h-[1px] w-12 bg-border mb-3.5"
-            />
 
             {/* Display Heading with Two-Tone Device */}
             <h1 className="text-[clamp(2.75rem,2.2rem+2.4vw,4.25rem)] font-semibold tracking-[-0.025em] leading-[1.12] mb-6 text-balance">

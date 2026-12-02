@@ -40,7 +40,6 @@ export default function Company() {
 
           {/* Левая колонка: о компании и направления работы */}
           <div className="lg:col-span-7 flex flex-col animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both">
-            <div aria-hidden="true" className="w-12 h-px bg-border mb-3" />
             <p className="text-xs uppercase tracking-[0.08em] font-semibold text-primary mb-2">
               О компании
             </p>
@@ -58,7 +57,6 @@ export default function Company() {
             </p>
 
             <div className="mt-12 lg:mt-14">
-              <div aria-hidden="true" className="w-12 h-px bg-border mb-3" />
               <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
                 Ключевые направления работы
               </h2>

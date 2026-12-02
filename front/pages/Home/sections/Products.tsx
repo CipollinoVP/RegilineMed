@@ -32,7 +32,6 @@ export default function Products() {
     >
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
         <div className="max-w-2xl mb-12 sm:mb-16">
-          <div aria-hidden="true" className="w-12 h-px bg-border mb-3" />
           <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-2">
             Каталог решений
           </span>

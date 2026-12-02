@@ -22,11 +22,6 @@ export default function NotFound() {
       className="relative flex min-h-[70vh] items-center justify-center bg-background/60 px-4 py-20 text-foreground sm:px-6 lg:py-28"
     >
       <div className="mx-auto flex w-full max-w-xl flex-col items-center text-center">
-        {/* Signature Sand Hairline */}
-        <div
-          aria-hidden="true"
-          className="mb-4 h-[1px] w-12 bg-border"
-        />
 
         {/* Status Indicator */}
         <span className="mb-3 text-xs font-semibold tracking-widest text-primary uppercase">

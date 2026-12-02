@@ -573,6 +573,9 @@ class MailRequest(BaseModel):
     commentary: Optional[str] = Field(default="", max_length=3000)
     # Скрытое поле-ловушка: человек его не видит и не заполняет, бот — заполняет.
     website: Optional[str] = Field(default="", max_length=200)
+    # Согласия по персональным данным (152-ФЗ): оба обязательны
+    agree_policy: bool = False
+    agree_personal_data: bool = False
 
     @field_validator("name")
     @classmethod
@@ -733,8 +736,21 @@ async def process_mail(request: Request, data: MailRequest, subject: str, intro:
     if data.website:
         return JSONResponse(content={"message": "OK"}, status_code=200)
 
+    if not (data.agree_policy and data.agree_personal_data):
+        return JSONResponse(
+            content={"error": "Необходимо подтвердить ознакомление с политикой и дать согласие на обработку персональных данных"},
+            status_code=400,
+        )
+
     if not ip_limiter.allow(client_ip(request)):
         return JSONResponse(content={"error": "Слишком много заявок, попробуйте позже"}, status_code=429)
+
+    # факт и время согласий — в письмо, чтобы они были зафиксированы
+    agreed_at = time.strftime("%d.%m.%Y %H:%M:%S UTC", time.gmtime())
+    rows = rows + [
+        ("Политика обработки ПДн", f"ознакомлен ({agreed_at})"),
+        ("Согласие на обработку ПДн", f"дано ({agreed_at})"),
+    ]
 
     send_confirmation = bool(data.email) and email_limiter.allow(data.email.lower())
 

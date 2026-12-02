@@ -43,7 +43,6 @@ function DataTable({ title, rows }: { title: string; rows?: TableData }) {
 
   const heading = (
     <>
-      <div aria-hidden="true" className="w-12 h-[1px] bg-border mb-3" />
       <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground mb-5">{title}</h2>
     </>
   );
@@ -122,7 +121,6 @@ function DataTable({ title, rows }: { title: string; rows?: TableData }) {
 function VideoBlock({ title, src, productName }: { title: string; src: string; productName: string }) {
   return (
     <section className="mt-12">
-      <div aria-hidden="true" className="w-12 h-[1px] bg-border mb-3" />
       <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground mb-5">{title}</h2>
       <div className="max-w-4xl rounded-[50px] border border-border bg-card p-2 sm:p-3 shadow-sm">
         <div className="relative aspect-video overflow-hidden rounded-[40px] bg-black">
@@ -148,7 +146,6 @@ function TextBlock({ title, text }: { title: string; text?: string }) {
   if (!text) return null;
   return (
     <section className="mt-12">
-      <div aria-hidden="true" className="w-12 h-[1px] bg-border mb-3" />
       <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground mb-4">{title}</h2>
       <p className="text-base text-muted-foreground leading-relaxed whitespace-pre-line max-w-prose">{text}</p>
     </section>

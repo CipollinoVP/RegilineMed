@@ -54,22 +54,11 @@ export default function Footer() {
     <footer
       id="footer"
       data-nav="light"
-      className="relative bg-secondary/85 text-secondary-foreground border-t border-border/40 overflow-x-clip"
+      className="relative px-3 pb-3 pt-10 text-secondary-foreground sm:px-4 sm:pb-4 lg:pt-16"
     >
-      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-12 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1fr_1.35fr_1fr_1fr] gap-8 lg:gap-8 items-start">
-          {/* Columns 1–3: Logo & Brand statement / Copyright */}
-          <div className="flex flex-col justify-between gap-6">
-            <div>
-              <Link to="/" aria-label="Главная страница" className="inline-block rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                <Logo className="h-16 w-auto" />
-              </Link>
-            </div>
-            <p className="text-xs leading-relaxed text-secondary-foreground/75 max-w-xs">
-              © {currentYear} Ridgeline Med.
-            </p>
-          </div>
-
+      {/* Подвал — полупрозрачная карточка: сквозь неё виден общий фон сайта */}
+      <div className="mx-auto max-w-[1240px] rounded-[36px] border border-[hsl(36_45%_72%/0.22)] bg-card/75 px-6 py-10 shadow-lg supports-[backdrop-filter]:backdrop-blur-md sm:rounded-[50px] sm:px-10 lg:py-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_auto] gap-8 lg:gap-10 items-start">
           {/* Телефоны: колонка шире, чтобы номер и описание помещались в строку */}
           <div className="flex flex-col gap-4">
             <h2 className="text-sm font-semibold tracking-wide uppercase text-secondary-foreground/90 flex items-center gap-2">
@@ -118,7 +107,7 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Columns 7–9: Legal Documents */}
+          {/* Документы */}
           <div className="flex flex-col gap-4">
             <h2 className="text-sm font-semibold tracking-wide uppercase text-secondary-foreground/90 flex items-center gap-2">
               <FileText className="size-4 text-primary" aria-hidden="true" />
@@ -144,7 +133,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Columns 10–12: Email procurement */}
+          {/* Электронная почта */}
           <div className="flex flex-col gap-4">
             <h2 className="text-sm font-semibold tracking-wide uppercase text-secondary-foreground/90 flex items-center gap-2">
               <Mail className="size-4 text-primary" aria-hidden="true" />
@@ -161,6 +150,20 @@ export default function Footer() {
                 Прием спецификаций, запросов КП и коммерческих предложений.
               </p>
             </div>
+          </div>
+
+          {/* Логотип справа, сразу над годом с названием; блок прижат к правому нижнему углу карточки */}
+          <div className="flex flex-col items-start justify-end gap-3 md:col-span-2 md:items-end md:self-stretch lg:col-span-1">
+            <Link
+              to="/"
+              aria-label="Главная страница"
+              className="inline-block rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <Logo className="h-16 w-auto" />
+            </Link>
+            <p className="text-xs leading-relaxed text-secondary-foreground/75 md:text-right">
+              © {currentYear} Ridgeline Med.
+            </p>
           </div>
         </div>
       </div>

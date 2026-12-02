@@ -27,11 +27,6 @@ export default function Consultation() {
               animation: "none",
             }}
           >
-            {/* Signature Sand Hairline Kit Item */}
-            <div
-              aria-hidden="true"
-              className="mb-3 h-[1px] w-12 bg-border"
-            />
 
             <h2 className="text-3xl font-medium tracking-tight sm:text-4xl text-foreground">
               <span>Нужна помощь с</span>{" "}

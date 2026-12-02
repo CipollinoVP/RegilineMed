@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { sendMail, errorMessage, type MailSource } from "@/lib/api";
+import ConsentCheckbox, { ConsentLink, PD_CONSENT_URL, PD_POLICY_URL } from "@/components/common/ConsentCheckbox";
 
 export interface RequestFormProps {
   /** Какая ручка бэкенда принимает заявку. */
@@ -52,6 +53,10 @@ export default function RequestForm({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  // Согласия по персональным данным: два отдельных обязательных чекбокса
+  const [agreePolicy, setAgreePolicy] = useState(false);
+  const [agreeConsent, setAgreeConsent] = useState(false);
+  const [consentTouched, setConsentTouched] = useState(false);
 
   const set = (key: keyof typeof EMPTY) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -67,6 +72,12 @@ export default function RequestForm({
     if (emailRequired && !values.email.trim()) return setError("Пожалуйста, укажите email.");
     if (organizationRequired && !values.organization.trim())
       return setError("Пожалуйста, укажите организацию.");
+    if (!agreePolicy || !agreeConsent) {
+      setConsentTouched(true);
+      return setError(
+        "Пожалуйста, подтвердите ознакомление с политикой обработки персональных данных и дайте согласие на их обработку."
+      );
+    }
 
     setSubmitting(true);
     try {
@@ -78,9 +89,14 @@ export default function RequestForm({
         commentary: (withCommentary ? values.commentary : defaultCommentary).trim(),
         product,
         website: values.website,
+        agree_policy: agreePolicy,
+        agree_personal_data: agreeConsent,
       });
       setDone(true);
       setValues(EMPTY);
+      setAgreePolicy(false);
+      setAgreeConsent(false);
+      setConsentTouched(false);
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -238,9 +254,35 @@ export default function RequestForm({
         </div>
       )}
 
-      <p className="text-xs text-muted-foreground leading-normal">
-        Нажимая кнопку, вы соглашаетесь на обработку персональных данных.
-      </p>
+      <fieldset className="space-y-3">
+        <legend className="sr-only">Персональные данные</legend>
+        <ConsentCheckbox
+          id={id("agree-policy")}
+          checked={agreePolicy}
+          onChange={(v) => {
+            setAgreePolicy(v);
+            if (v && agreeConsent) setError(null);
+          }}
+          invalid={consentTouched && !agreePolicy}
+        >
+          Я ознакомлен(а) с{" "}
+          <ConsentLink href={PD_POLICY_URL}>политикой обработки персональных данных</ConsentLink>
+          <span className="text-destructive" aria-hidden="true"> *</span>
+        </ConsentCheckbox>
+        <ConsentCheckbox
+          id={id("agree-consent")}
+          checked={agreeConsent}
+          onChange={(v) => {
+            setAgreeConsent(v);
+            if (v && agreePolicy) setError(null);
+          }}
+          invalid={consentTouched && !agreeConsent}
+        >
+          Я даю{" "}
+          <ConsentLink href={PD_CONSENT_URL}>согласие на обработку персональных данных</ConsentLink>
+          <span className="text-destructive" aria-hidden="true"> *</span>
+        </ConsentCheckbox>
+      </fieldset>
 
       <Button type="submit" disabled={submitting} className="w-full sm:w-auto min-h-11 rounded-full px-8">
         {submitting ? (

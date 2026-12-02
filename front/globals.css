@@ -1020,6 +1020,24 @@ html body[data-scroll-locked] {
   background-color: hsl(30 28% 12%);
 }
 
+/* --- Чекбоксы согласий: галочка плавно прорисовывается, квадрат мягко «пружинит» --- */
+.consent-check path {
+  stroke-dasharray: 14;
+  stroke-dashoffset: 14;
+  transition: stroke-dashoffset 320ms var(--ease-soft) 60ms;
+}
+.consent-box input:checked + .consent-check path {
+  stroke-dashoffset: 0;
+}
+.consent-box input:checked {
+  animation: consent-pop 320ms var(--ease-soft);
+}
+@keyframes consent-pop {
+  0% { transform: scale(0.86); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
 /* --- Уважение к системной настройке «уменьшить движение» --- */
 @media (prefers-reduced-motion: reduce) {
   .btn-gradient,
@@ -1029,6 +1047,12 @@ html body[data-scroll-locked] {
     transition: none;
   }
   .soft-collapsible[data-state] {
+    animation: none;
+  }
+  .consent-check path {
+    transition: none;
+  }
+  .consent-box input:checked {
     animation: none;
   }
   [data-reveal-ready] [data-reveal],
