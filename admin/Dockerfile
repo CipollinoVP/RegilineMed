@@ -7,7 +7,7 @@ RUN npm install --no-audit --no-fund
 
 COPY . .
 # Адрес API, на который ходит админка из браузера (прокси сайта)
-ARG VITE_API_URL=https://vadimcipollino.ru
+ARG VITE_API_URL=https://ridgelinemed.ru
 ENV VITE_API_URL=${VITE_API_URL}
 RUN npm run build
 

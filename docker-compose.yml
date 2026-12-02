@@ -48,7 +48,7 @@ services:
       context: ./admin
       args:
         # Адрес API для браузера администратора
-        VITE_API_URL: ${ADMIN_API_URL:-https://vadimcipollino.ru}
+        VITE_API_URL: ${ADMIN_API_URL:-https://ridgelinemed.ru}
     restart: unless-stopped
     ports:
       - "8117:8117"
