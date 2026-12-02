@@ -117,7 +117,7 @@ export default function Footer() {
               <li>
                 <Link
                   to="/privacy-policy"
-                  className="text-secondary-foreground/90 hover:text-primary transition-colors duration-180 inline-block py-0.5 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
+                  className="inline-block py-0.5 text-primary no-underline transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
                 >
                   Политика конфиденциальности
                 </Link>
@@ -125,7 +125,7 @@ export default function Footer() {
               <li>
                 <Link
                   to="/terms"
-                  className="text-secondary-foreground/90 hover:text-primary transition-colors duration-180 inline-block py-0.5 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
+                  className="inline-block py-0.5 text-primary no-underline transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
                 >
                   Пользовательское соглашение
                 </Link>
@@ -146,9 +146,6 @@ export default function Footer() {
               >
                 sales@ridgelinemed.ru
               </a>
-              <p className="text-xs text-secondary-foreground/75 mt-2 leading-relaxed">
-                Прием спецификаций, запросов КП и коммерческих предложений.
-              </p>
             </div>
           </div>
 

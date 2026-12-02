@@ -88,7 +88,7 @@ export default function Contacts() {
                   Режим работы:
                 </span>
                 <span className="block font-medium text-foreground">
-                  Ежедневно: 09:00 – 21:00 (МСК)
+                  Ежедневно: 09:00 – 18:00 (МСК)
                 </span>
               </div>
             </div>
