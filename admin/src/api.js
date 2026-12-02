@@ -1,6 +1,6 @@
 // Работа с бэкендом. Логин и пароль передаются в каждом изменяющем запросе.
 
-export const API_URL = "https://vadimcipollino.ru";
+export const API_URL = "https://ridgelinemed.ru";
 
 export const TEXT_FIELDS = {
   analyzer: ["name", "announce", "short_description", "register_number", "description"],
