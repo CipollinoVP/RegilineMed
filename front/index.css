@@ -1,22 +1,30 @@
-@import url("https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap");
+@font-face {
+  font-family: "Golos Text";
+  src: url("./assets/golos-text.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+}
 
 /* Светлая тема — кремово-песочная (по макету RidgelineAlternativa/catalog-02-light):
    фон слоновой кости, золото логотипа на кнопках, бронза для текста ссылок и иконок. */
 :root, .light {
   --background: #f4e9d8;
-  --foreground: #2b2420;
+  --foreground: #6b4531;
   --card: #f9f1e4;
-  --card-foreground: #2b2420;
+  --card-foreground: var(--foreground);
   --popover: #f9f1e4;
-  --popover-foreground: #2b2420;
+  --popover-foreground: var(--foreground);
   --primary: #d1ac75;
   --primary-foreground: #1d1811;
+  --catalog-filter-selected: hsl(36 50% 64%);
+  --catalog-filter-selected-text: hsl(30 30% 10%);
   --secondary: #eadcc6;
-  --secondary-foreground: #2b2420;
+  --secondary-foreground: var(--foreground);
   --muted: #efe2cd;
-  --muted-foreground: #584941;
+  --muted-foreground: #745846;
   --accent: #eadcc6;
-  --accent-foreground: #2b2420;
+  --accent-foreground: var(--foreground);
   --destructive: hsl(8 62% 42%);
   --destructive-foreground: #fcfbf9;
   --border: rgb(122 92 62 / 0.27);
@@ -28,19 +36,15 @@
   --chart-4: #d8be97;
   --chart-5: hsl(8 62% 42%);
   --sidebar: #efe2cd;
-  --sidebar-foreground: #2b2420;
+  --sidebar-foreground: var(--foreground);
   --sidebar-primary: #d1ac75;
   --sidebar-primary-foreground: #1d1811;
   --sidebar-accent: #eadcc6;
-  --sidebar-accent-foreground: #2b2420;
+  --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: rgb(122 92 62 / 0.27);
   --sidebar-ring: #7a5c3e;
   --tw-prose-body: var(--foreground);
   --tw-prose-invert-body: var(--foreground);
-  --font-sans: Inter, sans-serif;
-  --font-serif: Source Serif 4, serif;
-  --font-mono: JetBrains Mono, monospace;
-  --font-default: var(--font-sans);
   --radius: 0.5rem;
   --shadow-x: 0px;
   --shadow-y: 2px;
@@ -65,19 +69,21 @@
 .dark {
   /* Тёмная тема в тонах логотипа: золотисто-бежевый на тёмно-коричневом (как assets/background.webp) */
   --background: hsl(36 28% 9%);
-  --foreground: hsl(38 40% 92%);
+  --foreground: #e8decf;
   --card: hsl(34 22% 13%);
-  --card-foreground: hsl(38 40% 92%);
+  --card-foreground: var(--foreground);
   --popover: hsl(34 22% 13%);
-  --popover-foreground: hsl(38 40% 92%);
+  --popover-foreground: var(--foreground);
   --primary: hsl(36 50% 64%);
   --primary-foreground: hsl(30 30% 10%);
+  --catalog-filter-selected: var(--primary);
+  --catalog-filter-selected-text: var(--primary-foreground);
   --secondary: hsl(34 20% 17%);
-  --secondary-foreground: hsl(38 40% 92%);
+  --secondary-foreground: var(--foreground);
   --muted: hsl(34 20% 15%);
-  --muted-foreground: hsl(36 22% 70%);
+  --muted-foreground: #c4b6a6;
   --accent: hsl(34 22% 20%);
-  --accent-foreground: hsl(38 40% 92%);
+  --accent-foreground: var(--foreground);
   --destructive: hsl(12 60% 62%);
   --destructive-foreground: hsl(30 30% 10%);
   --border: hsl(36 35% 60% / 0.18);
@@ -89,19 +95,15 @@
   --chart-4: hsl(40 27.27% 80%);
   --chart-5: hsl(12 55% 62%);
   --sidebar: hsl(34 22% 11%);
-  --sidebar-foreground: hsl(38 40% 92%);
+  --sidebar-foreground: var(--foreground);
   --sidebar-primary: hsl(36 50% 64%);
   --sidebar-primary-foreground: hsl(30 30% 10%);
   --sidebar-accent: hsl(34 22% 20%);
-  --sidebar-accent-foreground: hsl(38 40% 92%);
+  --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: hsl(36 35% 60% / 0.18);
   --sidebar-ring: hsl(36 50% 64%);
   --tw-prose-body: var(--foreground);
   --tw-prose-invert-body: var(--foreground);
-  --font-sans: Inter, sans-serif;
-  --font-serif: Source Serif 4, serif;
-  --font-mono: JetBrains Mono, monospace;
-  --font-default: var(--font-sans);
   --radius: 0.5rem;
   --shadow-x: 0px;
   --shadow-y: 2px;
@@ -157,11 +159,6 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
-  --font-serif: var(--font-serif);
-  --font-default: var(--font-default);
-
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -186,10 +183,6 @@
   --tracking-wide: calc(var(--tracking-normal) + 0.025em);
   --tracking-wider: calc(var(--tracking-normal) + 0.05em);
   --tracking-widest: calc(var(--tracking-normal) + 0.1em);
-}
-
-body {
-  letter-spacing: var(--tracking-normal);
 }
 
 /* Effect classes */

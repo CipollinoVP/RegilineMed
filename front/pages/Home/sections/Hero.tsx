@@ -19,7 +19,7 @@ export default function Hero() {
 
 
             {/* Display Heading with Two-Tone Device */}
-            <h1 className="text-[clamp(2.75rem,2.2rem+2.4vw,4.25rem)] font-semibold tracking-[-0.025em] leading-[1.12] mb-6 text-balance">
+            <h1 className="text-[clamp(2.75rem,2.2rem+2.4vw,4.25rem)] font-medium tracking-[-0.025em] leading-[1.12] mb-6 text-balance">
               <span>Ridgeline Med</span>
             </h1>
 

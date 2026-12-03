@@ -45,7 +45,7 @@ function DataTable({ title, rows }: { title: string; rows?: TableData }) {
 
   const heading = (
     <>
-      <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground mb-5">{title}</h2>
+      <h2 className="text-xl sm:text-2xl font-medium tracking-tight text-foreground mb-5">{title}</h2>
     </>
   );
 
@@ -123,7 +123,7 @@ function DataTable({ title, rows }: { title: string; rows?: TableData }) {
 function VideoBlock({ title, src, productName }: { title: string; src: string; productName: string }) {
   return (
     <section className="mt-12">
-      <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground mb-5">{title}</h2>
+      <h2 className="text-xl sm:text-2xl font-medium tracking-tight text-foreground mb-5">{title}</h2>
       <div className="max-w-4xl rounded-[50px] border border-border bg-card p-2 sm:p-3 shadow-sm">
         <div className="relative aspect-video overflow-hidden rounded-[40px] bg-black">
           {/* Код вставки плеера Yandex Cloud Video */}
@@ -148,7 +148,7 @@ function TextBlock({ title, text, className = "mt-12" }: { title: string; text?:
   if (!text) return null;
   return (
     <section className={className}>
-      <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground mb-4">{title}</h2>
+      <h2 className="text-xl sm:text-2xl font-medium tracking-tight text-foreground mb-4">{title}</h2>
       <p className="text-base text-muted-foreground leading-relaxed whitespace-pre-line max-w-prose">{text}</p>
     </section>
   );
@@ -294,7 +294,7 @@ export default function ProductDetail({ className }: ProductDetailProps) {
                   {isAnalyzer ? "Анализатор" : "Реагент"}
                 </span>
 
-                <h1 className="text-2xl sm:text-3xl lg:text-[2rem] font-semibold tracking-tight text-balance leading-tight mb-4">
+                <h1 className="text-2xl sm:text-3xl lg:text-[2rem] font-medium tracking-tight text-balance leading-tight mb-4">
                   {product.name}
                 </h1>
 
@@ -349,7 +349,7 @@ export default function ProductDetail({ className }: ProductDetailProps) {
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg bg-card text-card-foreground border-border">
           <DialogHeader className="text-left">
-            <DialogTitle className="text-xl font-semibold text-foreground">
+            <DialogTitle className="text-xl font-medium text-foreground">
               Запрос коммерческого предложения
             </DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">

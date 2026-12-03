@@ -65,7 +65,7 @@ export default function Contacts() {
               Связь с нами
             </span>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground leading-[1.15] mb-5">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-foreground leading-[1.15] mb-5">
               Контакты
             </h1>
 
@@ -144,7 +144,7 @@ export default function Contacts() {
 
         {/* Карта */}
         <div className="mt-14 lg:mt-20">
-          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground mb-5">
+          <h2 className="text-2xl sm:text-3xl font-medium tracking-tight text-foreground mb-5">
             Как к нам добраться
           </h2>
           {/* Рамка: бежевая полупрозрачная подложка в тон карточкам, слегка скруглённая */}
@@ -167,7 +167,7 @@ export default function Contacts() {
         <div className="mt-14 lg:mt-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* На компьютере заголовок прилипает под шапкой, пока прокручивается форма */}
           <div className="lg:col-span-5 lg:sticky lg:top-[calc(var(--header-height)+1rem)]">
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground mb-3">
+            <h2 className="text-2xl sm:text-3xl font-medium tracking-tight text-foreground mb-3">
               Написать нам
             </h2>
             <p className="text-base text-muted-foreground leading-relaxed max-w-prose">

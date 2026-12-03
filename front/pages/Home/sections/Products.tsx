@@ -35,7 +35,7 @@ export default function Products() {
           <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-2">
             Каталог решений
           </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground leading-[1.15]">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-foreground leading-[1.15]">
             Наша продукция
           </h2>
         </div>
@@ -51,7 +51,7 @@ export default function Products() {
             >
               <div>
                 <Icon className="size-8 text-primary mb-5" strokeWidth={1.5} aria-hidden="true" />
-                <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight mb-2 text-foreground">
+                <h3 className="text-2xl sm:text-3xl font-medium tracking-tight mb-2 text-foreground">
                   {title}
                 </h3>
                 <p className="text-sm sm:text-base text-muted-foreground max-w-xl leading-relaxed">

@@ -67,7 +67,7 @@ export default function SearchResults() {
     >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
         <header className="mb-10 md:mb-14">
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
+          <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-foreground">
             {searchPhrase ? (
               <>
                 <span>Результаты поиска: </span>
@@ -136,7 +136,7 @@ export default function SearchResults() {
                   className="product-card-beige group flex flex-col rounded-[50px] border p-6 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--pc-ink)/70"
                 >
                   {/* Название — в капсуле, под ним тип товара */}
-                  <h2 className="self-center text-center rounded-full border border-(--pc-pill-border) bg-(--pc-pill-bg) px-5 py-2 text-lg font-semibold leading-snug tracking-tight text-(--pc-ink) md:text-xl decoration-(--pc-ink)/60 underline-offset-4 group-hover:underline">
+                  <h2 className="self-center text-center rounded-full border border-(--pc-pill-border) bg-(--pc-pill-bg) px-5 py-2 text-lg font-medium leading-snug tracking-tight text-(--pc-ink) md:text-xl decoration-(--pc-ink)/60 underline-offset-4 group-hover:underline">
                     {p.name}
                   </h2>
                   <span className="mt-3 self-center px-1 text-center text-xs font-semibold uppercase tracking-[0.08em] text-(--pc-ink-soft)">

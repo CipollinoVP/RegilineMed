@@ -45,14 +45,14 @@ export default function LegalDocument({ doc }: { doc: LegalDocumentData }) {
     <section data-nav="light" className="relative w-full bg-muted/65 text-foreground py-16 sm:py-20 lg:py-24 overflow-x-clip">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
         <article className="mx-auto max-w-[900px] rounded-[36px] sm:rounded-[50px] border border-border bg-card text-card-foreground px-6 py-10 sm:px-12 sm:py-14 shadow-sm">
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-balance leading-tight">{doc.title}</h1>
+          <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-balance leading-tight">{doc.title}</h1>
           <p className="mt-3 text-sm text-muted-foreground">{doc.date}</p>
 
           <div className="mt-8">
             {doc.blocks.map((block, i) => {
               if (block.t === "h")
                 return (
-                  <h2 key={i} className="mt-10 mb-4 text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
+                  <h2 key={i} className="mt-10 mb-4 text-xl sm:text-2xl font-medium tracking-tight text-foreground">
                     {block.text}
                   </h2>
                 );
