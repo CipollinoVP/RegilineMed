@@ -133,13 +133,13 @@ export default function SearchResults() {
                   data-dim-item
                   data-product-card
                   to={productUrl(p.type_product, p.id)}
-                  className="product-card-beige group flex flex-col rounded-[50px] border p-6 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                  className="product-card-beige group flex flex-col rounded-[50px] border p-6 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--pc-ink)/70"
                 >
                   {/* Название — в капсуле, под ним тип товара */}
-                  <h2 className="self-center text-center rounded-full border border-white/35 bg-black/15 px-5 py-2 text-lg font-semibold leading-snug tracking-tight text-white md:text-xl decoration-white/60 underline-offset-4 group-hover:underline">
+                  <h2 className="self-center text-center rounded-full border border-(--pc-pill-border) bg-(--pc-pill-bg) px-5 py-2 text-lg font-semibold leading-snug tracking-tight text-(--pc-ink) md:text-xl decoration-(--pc-ink)/60 underline-offset-4 group-hover:underline">
                     {p.name}
                   </h2>
-                  <span className="mt-3 self-center px-1 text-center text-xs font-semibold uppercase tracking-[0.08em] text-white/90">
+                  <span className="mt-3 self-center px-1 text-center text-xs font-semibold uppercase tracking-[0.08em] text-(--pc-ink-soft)">
                     {p.type_product === "analyzer" ? "Анализатор" : "Реагент"}
                   </span>
                   {p.photo && (
@@ -154,7 +154,7 @@ export default function SearchResults() {
                     </div>
                   )}
                   {p.announce && (
-                    <p className="mt-4 px-1 text-sm text-white/90 leading-relaxed line-clamp-3">{p.announce}</p>
+                    <p className="mt-4 px-1 text-sm text-(--pc-ink-soft) leading-relaxed line-clamp-3">{p.announce}</p>
                   )}
                 </Link>
               ))}

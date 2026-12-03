@@ -59,7 +59,7 @@ export default function ProductThumbLink({ to, src, alt, variant = "analyzer", c
       aria-label={`Подробнее: ${alt}`}
       data-pressed={pressed}
       className={cn(
-        "product-thumb relative block aspect-[4/3] w-full overflow-hidden rounded-[26px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80",
+        "product-thumb relative block aspect-[4/3] w-full overflow-hidden rounded-[26px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--pc-ink)/70",
         THUMB_PADDING[variant],
         className
       )}

@@ -1,10 +1,24 @@
 <!doctype html>
-<html lang="ru" class="dark">
+<html lang="ru" class="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#1d170f" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f4e9d8" />
+    <script>
+      // Тема до отрисовки, чтобы не было вспышки: сохранённый выбор, по умолчанию — светлая
+      (function () {
+        try {
+          if (localStorage.getItem("rlm-theme") === "dark") {
+            var r = document.documentElement;
+            r.classList.remove("light");
+            r.classList.add("dark");
+            r.style.colorScheme = "dark";
+            document.querySelector('meta[name="theme-color"]').setAttribute("content", "#1d170f");
+          }
+        } catch (e) {}
+      })();
+    </script>
     <title>Ridgeline Med - поставщик медицинского оборудования</title>
     <meta name="description" content="Ridgeline Med — это поставщик оборудования, реагентов, расходных материалов и услуг в сфере in vitro диагностики для российской системы здравоохранения."/>
     <script type="application/ld+json">

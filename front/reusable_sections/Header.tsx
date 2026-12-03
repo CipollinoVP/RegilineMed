@@ -3,6 +3,7 @@ import { Menu, X } from "lucide-react";
 import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/common/Logo";
+import { ThemeToggle } from "@/components/common/ThemeToggle";
 
 const NAV_ITEMS = [
   { id: "company", label: "Компания", href: "/компания" },
@@ -28,6 +29,7 @@ function DesktopNavigation() {
           </li>
         ))}
       </ul>
+      <ThemeToggle />
     </nav>
   );
 }
@@ -116,8 +118,8 @@ export default function Header() {
       <div
         className={`pointer-events-auto mx-auto flex h-20 max-w-[1240px] items-center justify-between rounded-full border px-5 transition-[background-color,box-shadow,border-color,backdrop-filter] duration-300 ease-in-out sm:px-8 md:h-24 ${
           glass
-            ? "border-border/60 bg-background/95 shadow-[0_10px_32px_-12px_rgba(0,0,0,0.7)] supports-[backdrop-filter]:bg-background/65 supports-[backdrop-filter]:backdrop-blur-md supports-[backdrop-filter]:backdrop-saturate-150"
-            : "border-border/70 bg-background/90 shadow-[0_8px_24px_-14px_rgba(0,0,0,0.6)] supports-[backdrop-filter]:bg-background/80 supports-[backdrop-filter]:backdrop-blur-sm"
+            ? "border-border/60 bg-background/95 shadow-[0_10px_32px_-12px_var(--chrome-shadow)] supports-[backdrop-filter]:bg-background/65 supports-[backdrop-filter]:backdrop-blur-md supports-[backdrop-filter]:backdrop-saturate-150"
+            : "border-border/70 bg-background/90 shadow-[0_8px_24px_-14px_var(--chrome-shadow)] supports-[backdrop-filter]:bg-background/80 supports-[backdrop-filter]:backdrop-blur-sm"
         }`}
       >
         <Link
@@ -130,7 +132,8 @@ export default function Header() {
 
         <DesktopNavigation />
 
-        <div className="flex items-center md:hidden">
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
           <Button
             variant="ghost"
             size="icon"
@@ -151,7 +154,7 @@ export default function Header() {
           id="mobile-menu"
           aria-label="Мобильная навигация"
           aria-hidden={!isOpen}
-          className="rounded-[28px] border border-border/70 bg-background/95 shadow-[0_10px_32px_-12px_rgba(0,0,0,0.7)] supports-[backdrop-filter]:bg-background/85 supports-[backdrop-filter]:backdrop-blur-md"
+          className="rounded-[28px] border border-border/70 bg-background/95 shadow-[0_10px_32px_-12px_var(--chrome-shadow)] supports-[backdrop-filter]:bg-background/85 supports-[backdrop-filter]:backdrop-blur-md"
         >
           <ul role="list" className="flex flex-col gap-1 p-3">
             {NAV_ITEMS.map((item) => (

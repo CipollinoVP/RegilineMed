@@ -194,11 +194,11 @@ export default function ProductsCatalog() {
               >
                 <div className="flex flex-col items-start">
                   {/* Название — в капсуле, под ним тип товара */}
-                  <h2 className="self-center text-center rounded-full border border-white/35 bg-black/15 px-5 py-2 text-lg font-semibold leading-snug tracking-tight text-white md:text-xl">
+                  <h2 className="self-center text-center rounded-full border border-(--pc-pill-border) bg-(--pc-pill-bg) px-5 py-2 text-lg font-semibold leading-snug tracking-tight text-(--pc-ink) md:text-xl">
                     {product.name}
                   </h2>
 
-                  <span className="mt-3 block self-center px-1 text-center text-xs font-semibold uppercase tracking-[0.08em] text-white/90">
+                  <span className="mt-3 block self-center px-1 text-center text-xs font-semibold uppercase tracking-[0.08em] text-(--pc-ink-soft)">
                     {product.type_product === "analyzer" ? "Анализатор" : "Реагент"}
                   </span>
 
@@ -213,7 +213,7 @@ export default function ProductsCatalog() {
                   )}
 
                   {product.announce && (
-                    <p className="mt-4 px-1 text-sm leading-relaxed text-white/90">
+                    <p className="mt-4 px-1 text-sm leading-relaxed text-(--pc-ink-soft)">
                       {product.announce}
                     </p>
                   )}

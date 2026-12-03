@@ -166,7 +166,7 @@ function OrderCard({ url, title }: { url: string; title: string | null }) {
       >
         <span
           aria-hidden="true"
-          className="size-8 bg-primary"
+          className="size-8 bg-current text-primary"
           style={{
             WebkitMaskImage: `url(${orderIcon})`,
             maskImage: `url(${orderIcon})`,
@@ -218,7 +218,6 @@ export default function ProductDetail({ className }: ProductDetailProps) {
         if (cancelled) return;
         setProduct(data);
         setStatus("ok");
-        document.title = `${data.name} — Ridgeline Med`;
       })
       .catch((err) => {
         if (cancelled) return;

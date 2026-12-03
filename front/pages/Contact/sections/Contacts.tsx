@@ -95,7 +95,7 @@ export default function Contacts() {
           </div>
 
           {/* Правая колонка: контакты на своей подложке (тон сайта, ~80% непрозрачности — рисунок фона едва просвечивает) */}
-          <div className="lg:col-span-7 divide-y divide-border rounded-[28px] border border-[hsl(36_45%_72%/0.22)] bg-card/80 px-5 sm:px-8 py-2 shadow-lg supports-[backdrop-filter]:backdrop-blur-sm">
+          <div className="lg:col-span-7 divide-y divide-border rounded-[28px] border border-(--glass-edge) bg-card/80 px-5 sm:px-8 py-2 shadow-lg supports-[backdrop-filter]:backdrop-blur-sm">
             {contactRows.map((item, i) => (
               <div
                 key={i}
@@ -148,7 +148,7 @@ export default function Contacts() {
             Как к нам добраться
           </h2>
           {/* Рамка: бежевая полупрозрачная подложка в тон карточкам, слегка скруглённая */}
-          <div className="max-w-5xl rounded-[28px] border border-[hsl(36_45%_72%/0.3)] bg-[hsl(34_36%_41%/0.35)] p-2 shadow-lg supports-[backdrop-filter]:backdrop-blur-sm">
+          <div className="max-w-5xl rounded-[28px] border border-(--glass-edge) bg-(--frame-bg) p-2 shadow-lg supports-[backdrop-filter]:backdrop-blur-sm">
             <div className="relative aspect-[4/3] sm:aspect-[16/9] overflow-hidden rounded-[20px] bg-muted">
               <iframe
                 src="https://api-maps.yandex.ru/frame/v1/-/CXsB7S1S?lang=ru_RU"

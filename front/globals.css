@@ -851,9 +851,9 @@ html body[data-scroll-locked] {
    ========================================================================== */
 
 :root {
-  /* Светлая точка градиента кнопок: контраст светлого текста 4.5:1 */
-  --primary-glow: hsl(30 40% 42%);
-  --primary-deep: hsl(28 34% 29%);
+  /* Градиент золотых кнопок в светлой теме: тёмный текст читается по всему градиенту */
+  --primary-glow: #e6c894;
+  --primary-deep: #b98d52;
   /* Мягкое раскрытие: быстрое начало, долгое плавное торможение */
   --ease-soft: cubic-bezier(0.625, 0.05, 0, 1);
 }
@@ -974,23 +974,36 @@ html body[data-scroll-locked] {
 }
 
 /* --- Общий фон сайта ---
-   assets/background.webp почти как есть (золотая ДНК на тёмно-коричневом), чуть приглушён,
-   чтобы не спорить с текстом. Закреплён за окном (position: fixed — работает и на iOS).
-   Разделы поверх него полупрозрачны: у каждого своя тонировка. */
+   В обеих темах — золотые контурные линии «хребта» из светлого макета, закреплённые за окном
+   (position: fixed — работает и на iOS). Разделы поверх полупрозрачны: у каждого своя тонировка. */
 .site-backdrop {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   overflow: hidden;
-  background: var(--background);
+  background:
+    radial-gradient(ellipse at 15% 16%, rgb(216 190 151 / 0.36), transparent 56%),
+    var(--background);
 }
-.site-backdrop__image {
+html.dark .site-backdrop {
+  /* тёплое свечение сверху, как в тёмном варианте макета */
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(52 45 35 / 0.9), transparent 72%),
+    var(--background);
+}
+.site-backdrop__lines {
   position: absolute;
   inset: 0;
-  background: url("./assets/background.webp") 62% center / cover no-repeat;
-  filter: brightness(0.9) saturate(0.95);
+  width: 100%;
+  height: 100%;
   transform: translateZ(0);
+}
+@media (max-width: 767px) {
+  .site-backdrop__lines {
+    width: 160%;
+    left: -30%;
+  }
 }
 
 /* --- Бежевые карточки товаров ---
@@ -1092,3 +1105,97 @@ html body[data-scroll-locked] {
   --removed-body-scroll-bar-size: 0px;
 }
 
+
+
+/* ==========================================================================
+   Переключаемые цвета тем. :root — светлая, html.dark — тёмная.
+   Компоненты берут цвета отсюда (text-(--pc-ink) и т. п.), а не жёстко прописанные.
+   ========================================================================== */
+:root {
+  /* карточки товаров (каталог, поиск) */
+  --pc-ink: #1d1811;
+  --pc-ink-soft: #493526;
+  --pc-pill-bg: rgb(244 233 216 / 0.62);
+  --pc-pill-border: rgb(122 92 62 / 0.2);
+  /* кнопки на карточках: «Подробнее» — молочное стекло, «Запросить КП» — золото */
+  --btn-dark-ink: #1d1811;
+  --btn-ghost-ink: #1d1811;
+  --btn-ghost-bg: rgb(244 233 216 / 0.72);
+  --btn-ghost-bg-hover: rgb(244 233 216 / 0.92);
+  --btn-ghost-border: rgb(122 92 62 / 0.28);
+  /* стеклянные панели (шапка, подвал, боковая панель контактов) */
+  --glass-edge: rgb(122 92 62 / 0.27);
+  --chrome-shadow: rgb(122 92 62 / 0.42);
+  --frame-bg: rgb(209 172 117 / 0.35);
+  /* текст ссылок и иконок: золото на светлом не читается, поэтому бронза */
+  --link-ink: #7a5c3e;
+  --link-ink-hover: #5e4129;
+}
+html.dark {
+  --pc-ink: #fff;
+  --pc-ink-soft: rgb(255 255 255 / 0.9);
+  --pc-pill-bg: rgb(0 0 0 / 0.15);
+  --pc-pill-border: rgb(255 255 255 / 0.35);
+  --btn-dark-ink: hsl(38 40% 92%);
+  --btn-ghost-ink: #fff;
+  --btn-ghost-bg: hsl(30 28% 12% / 0.28);
+  --btn-ghost-bg-hover: hsl(30 28% 12% / 0.5);
+  --btn-ghost-border: hsl(30 28% 12% / 0.6);
+  --glass-edge: hsl(36 45% 72% / 0.22);
+  --chrome-shadow: rgb(0 0 0 / 0.65);
+  --frame-bg: hsl(34 36% 41% / 0.35);
+}
+
+/* --- Светлая тема: точечные отличия от тёмной --- */
+
+/* Золотые карточки товаров с тёмным текстом и мягким бликом сверху */
+html:not(.dark) .product-card-beige {
+  background:
+    radial-gradient(ellipse at 6% 0%, rgb(243 237 226 / 0.36), transparent 64%),
+    linear-gradient(140deg, rgb(209 172 117 / 0.87), rgb(194 154 98 / 0.8));
+  color: var(--pc-ink);
+  border-color: rgb(122 92 62 / 0.44);
+  box-shadow: inset 0 1px 0 rgb(243 237 226 / 0.45), 0 22px 40px -25px rgb(29 24 17 / 0.44);
+}
+@supports (backdrop-filter: blur(1px)) {
+  html:not(.dark) .product-card-beige {
+    backdrop-filter: blur(16px) saturate(140%);
+  }
+}
+
+/* «Запросить КП» на карточке — насыщенное золото вместо тёмной кнопки */
+html:not(.dark) .btn-gradient--dark {
+  --primary: #d4a862;
+  --primary-glow: #e6c894;
+  --primary-deep: #b98d52;
+  background-color: #d4a862;
+  box-shadow: inset 0 1px 0 rgb(243 237 226 / 0.35);
+}
+
+/* Ссылки и иконки цвета primary: в светлой теме — бронза (контраст с фоном ≥ 5:1) */
+html:not(.dark) .text-primary {
+  color: var(--link-ink);
+}
+html:not(.dark) a.text-primary:hover,
+html:not(.dark) .hover\:text-primary:hover {
+  color: var(--link-ink-hover);
+}
+
+/* Плавная смена темы (без анимации при первой загрузке и при уменьшении движения) */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition:
+    background-color 300ms ease,
+    border-color 300ms ease,
+    color 300ms ease,
+    fill 300ms ease,
+    box-shadow 300ms ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transition,
+  html.theme-transition * {
+    transition: none !important;
+  }
+}

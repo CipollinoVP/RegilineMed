@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Link } from "@/components/common/Link";
 import type { LegalDocumentData, LegalInline } from "@/lib/legalDocuments";
 
@@ -42,10 +41,6 @@ function Inline({ parts }: { parts: LegalInline[] }) {
 
 /** Страница юридического документа: заголовок, дата публикации, разделы. */
 export default function LegalDocument({ doc }: { doc: LegalDocumentData }) {
-  useEffect(() => {
-    document.title = `${doc.title} — Ridgeline Med`;
-  }, [doc.title]);
-
   return (
     <section data-nav="light" className="relative w-full bg-muted/65 text-foreground py-16 sm:py-20 lg:py-24 overflow-x-clip">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
