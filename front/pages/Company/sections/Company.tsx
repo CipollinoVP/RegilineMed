@@ -43,7 +43,7 @@ export default function Company() {
             <p className="text-xs uppercase tracking-[0.08em] font-semibold text-primary mb-2">
               О компании
             </p>
-            <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold leading-[1.15] tracking-tight text-foreground">
+            <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-medium leading-[1.15] tracking-tight text-foreground">
               Ridgeline Med
             </h1>
 
@@ -57,7 +57,7 @@ export default function Company() {
             </p>
 
             <div className="mt-12 lg:mt-14">
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
+              <h2 className="text-2xl sm:text-3xl font-medium tracking-tight text-foreground">
                 Ключевые направления работы
               </h2>
 
@@ -71,7 +71,7 @@ export default function Company() {
                     <span className="mb-4 inline-flex size-11 items-center justify-center rounded-full bg-primary/15 text-primary">
                       <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
                     </span>
-                    <h3 className="text-base font-semibold leading-snug tracking-tight text-foreground">
+                    <h3 className="text-base font-medium leading-snug tracking-tight text-foreground">
                       {title}
                     </h3>
                     <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
@@ -88,7 +88,7 @@ export default function Company() {
             <Card className="bg-card text-card-foreground border border-border/80 shadow-lg rounded-[50px] px-7 py-8 sm:px-10 sm:py-10">
               <CardContent className="p-0">
                 <div className="mb-6">
-                  <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
+                  <h2 className="text-xl sm:text-2xl font-medium tracking-tight text-foreground">
                     Направить обращение
                   </h2>
                   <p className="mt-1.5 text-sm text-muted-foreground leading-normal">

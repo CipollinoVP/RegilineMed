@@ -189,10 +189,7 @@
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
 
-  --font-sans: var(--font-sans);
-  --font-serif: var(--font-serif);
-  --font-mono: var(--font-mono);
-  --font-default: var(--font-default);
+  --font-sans: "Golos Text", system-ui, sans-serif;
 
   --font-inter: var(--font-inter);
   --font-roboto-mono: var(--font-roboto-mono);
@@ -875,7 +872,7 @@ html body[data-scroll-locked] {
     transform 100ms ease-in-out;
 }
 @media (hover: hover) {
-  .btn-gradient:hover {
+  .btn-gradient:hover:where(:not(.product-quote-button)) {
     background-position: 100% 50%;
   }
 }
@@ -887,6 +884,33 @@ html body[data-scroll-locked] {
 }
 .btn-gradient:active {
   transform: translateY(1px);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .product-quote-button {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .product-quote-button::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      circle 60px at var(--quote-glow-x, 50%) var(--quote-glow-y, 50%),
+      rgb(255 246 225 / 0.26),
+      transparent
+    );
+    opacity: 0;
+    transition: opacity 160ms ease-out;
+  }
+
+  .product-quote-button:hover::before {
+    opacity: 1;
+  }
 }
 
 /* --- Мягкое раскрытие (Radix Collapsible) --- */
@@ -1006,8 +1030,7 @@ html.dark .site-backdrop {
   }
 }
 
-/* --- Бежевые карточки товаров ---
-   Белый текст на бежевом: контраст ≥ 4.8:1 по всему градиенту. */
+/* --- Бежевые карточки товаров --- */
 .product-card-beige {
   /* полупрозрачные: сквозь карточку видна общая подложка сайта */
   background: linear-gradient(
@@ -1016,7 +1039,7 @@ html.dark .site-backdrop {
     hsl(33 34% 37% / 0.82) 55%,
     hsl(31 33% 33% / 0.82) 100%
   );
-  color: #fff;
+  color: var(--pc-ink);
   border-color: hsl(36 45% 72% / 0.28);
 }
 @supports (backdrop-filter: blur(1px)) {
@@ -1113,13 +1136,13 @@ html body[data-scroll-locked] {
    ========================================================================== */
 :root {
   /* карточки товаров (каталог, поиск) */
-  --pc-ink: #1d1811;
-  --pc-ink-soft: #493526;
+  --pc-ink: var(--foreground);
+  --pc-ink-soft: #4b3023;
   --pc-pill-bg: rgb(244 233 216 / 0.62);
   --pc-pill-border: rgb(122 92 62 / 0.2);
   /* кнопки на карточках: «Подробнее» — молочное стекло, «Запросить КП» — золото */
-  --btn-dark-ink: #1d1811;
-  --btn-ghost-ink: #1d1811;
+  --btn-dark-ink: var(--primary-foreground);
+  --btn-ghost-ink: var(--foreground);
   --btn-ghost-bg: rgb(244 233 216 / 0.72);
   --btn-ghost-bg-hover: rgb(244 233 216 / 0.92);
   --btn-ghost-border: rgb(122 92 62 / 0.28);
@@ -1132,12 +1155,12 @@ html body[data-scroll-locked] {
   --link-ink-hover: #5e4129;
 }
 html.dark {
-  --pc-ink: #fff;
-  --pc-ink-soft: rgb(255 255 255 / 0.9);
+  --pc-ink: var(--foreground);
+  --pc-ink-soft: var(--foreground);
   --pc-pill-bg: rgb(0 0 0 / 0.15);
   --pc-pill-border: rgb(255 255 255 / 0.35);
-  --btn-dark-ink: hsl(38 40% 92%);
-  --btn-ghost-ink: #fff;
+  --btn-dark-ink: var(--foreground);
+  --btn-ghost-ink: var(--foreground);
   --btn-ghost-bg: hsl(30 28% 12% / 0.28);
   --btn-ghost-bg-hover: hsl(30 28% 12% / 0.5);
   --btn-ghost-border: hsl(30 28% 12% / 0.6);

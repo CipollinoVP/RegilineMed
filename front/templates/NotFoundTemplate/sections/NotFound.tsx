@@ -29,7 +29,7 @@ export default function NotFound() {
         </span>
 
         {/* Heading */}
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
+        <h1 className="text-3xl font-medium tracking-tight sm:text-4xl lg:text-5xl">
           <span>Страница не </span>
           <span className="text-muted-foreground">найдена</span>
         </h1>

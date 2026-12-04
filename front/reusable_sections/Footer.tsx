@@ -62,7 +62,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_auto] gap-8 lg:gap-10 items-start">
           {/* Телефоны: колонка шире, чтобы номер и описание помещались в строку */}
           <div className="flex flex-col gap-4">
-            <h2 className="text-sm font-semibold tracking-wide uppercase text-secondary-foreground/90 flex items-center gap-2">
+            <h2 className="text-sm font-medium tracking-wide uppercase text-secondary-foreground/90 flex items-center gap-2">
               <Phone className="size-4 text-primary" aria-hidden="true" />
               Контакты лаборатории
             </h2>
@@ -110,7 +110,7 @@ export default function Footer() {
 
           {/* Документы */}
           <div className="flex flex-col gap-4">
-            <h2 className="text-sm font-semibold tracking-wide uppercase text-secondary-foreground/90 flex items-center gap-2">
+            <h2 className="text-sm font-medium tracking-wide uppercase text-secondary-foreground/90 flex items-center gap-2">
               <FileText className="size-4 text-primary" aria-hidden="true" />
               Документы
             </h2>
@@ -136,7 +136,7 @@ export default function Footer() {
 
           {/* Электронная почта */}
           <div className="flex flex-col gap-4">
-            <h2 className="text-sm font-semibold tracking-wide uppercase text-secondary-foreground/90 flex items-center gap-2">
+            <h2 className="text-sm font-medium tracking-wide uppercase text-secondary-foreground/90 flex items-center gap-2">
               <Mail className="size-4 text-primary" aria-hidden="true" />
               Электронная почта
             </h2>

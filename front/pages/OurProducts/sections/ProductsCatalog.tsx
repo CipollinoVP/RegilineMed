@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Link } from "@/components/common/Link";
@@ -36,6 +36,15 @@ const FILTERS: { value: Filter; label: string }[] = [
 
 function parseFilter(value: string | null): Filter {
   return value === "analyzers" || value === "reagents" ? value : "all";
+}
+
+function moveQuoteGlow(event: PointerEvent<HTMLButtonElement>) {
+  if (event.pointerType === "touch") return;
+
+  const button = event.currentTarget;
+  const { left, top } = button.getBoundingClientRect();
+  button.style.setProperty("--quote-glow-x", `${event.clientX - left}px`);
+  button.style.setProperty("--quote-glow-y", `${event.clientY - top}px`);
 }
 
 export default function ProductsCatalog() {
@@ -117,7 +126,7 @@ export default function ProductsCatalog() {
             Каталог оборудования
           </span>
 
-          <h1 className="mt-2 text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl md:text-5xl lg:text-[2.75rem]">
+          <h1 className="mt-2 text-balance text-3xl font-medium tracking-tight text-foreground sm:text-4xl md:text-5xl lg:text-[2.75rem]">
             Наша продукция
           </h1>
 
@@ -140,7 +149,7 @@ export default function ProductsCatalog() {
             {pill && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-primary shadow-sm transition-[transform,width] duration-[450ms] ease-[cubic-bezier(0.625,0.05,0,1)] motion-reduce:transition-none"
+                className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-(--catalog-filter-selected) shadow-sm transition-[transform,width] duration-[450ms] ease-[cubic-bezier(0.625,0.05,0,1)] motion-reduce:transition-none"
                 style={{ width: pill.width, transform: `translateX(${pill.left}px)` }}
               />
             )}
@@ -154,8 +163,8 @@ export default function ProductsCatalog() {
                 onClick={() => setFilter(value)}
                 className={`relative z-10 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300 hover:bg-transparent dark:hover:bg-transparent ${
                   filter === value
-                    ? `text-primary-foreground hover:text-primary-foreground ${pill ? "" : "bg-primary"}`
-                    : "text-foreground hover:text-primary"
+                    ? `text-(color:--catalog-filter-selected-text) hover:text-(color:--catalog-filter-selected-text) ${pill ? "" : "bg-(--catalog-filter-selected)"}`
+                    : "text-foreground hover:text-(color:--primary)"
                 }`}
               >
                 {label}
@@ -194,7 +203,7 @@ export default function ProductsCatalog() {
               >
                 <div className="flex flex-col items-start">
                   {/* Название — в капсуле, под ним тип товара */}
-                  <h2 className="self-center text-center rounded-full border border-(--pc-pill-border) bg-(--pc-pill-bg) px-5 py-2 text-lg font-semibold leading-snug tracking-tight text-(--pc-ink) md:text-xl">
+                  <h2 className="self-center text-center rounded-full border border-(--pc-pill-border) bg-(--pc-pill-bg) px-5 py-2 text-lg font-medium leading-snug tracking-tight text-(--pc-ink) md:text-xl">
                     {product.name}
                   </h2>
 
@@ -228,7 +237,9 @@ export default function ProductsCatalog() {
                     variant="dark"
                     size="sm"
                     onClick={() => openQuoteModal(product.name)}
-                    className="flex-1 min-w-[130px] rounded-full"
+                    onPointerEnter={moveQuoteGlow}
+                    onPointerMove={moveQuoteGlow}
+                    className="product-quote-button flex-1 min-w-[130px] rounded-full"
                   >
                     Запросить КП
                   </Button>
@@ -242,7 +253,7 @@ export default function ProductsCatalog() {
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle className="text-xl font-semibold text-foreground">
+            <DialogTitle className="text-xl font-medium text-foreground">
               Запрос коммерческого предложения
             </DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
