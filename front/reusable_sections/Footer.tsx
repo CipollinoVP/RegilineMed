@@ -54,9 +54,10 @@ export default function Footer() {
     <footer
       id="footer"
       data-nav="light"
-      className="relative px-3 pb-3 pt-10 text-secondary-foreground sm:px-4 sm:pb-4 lg:pt-16"
+      className="relative bg-background/60 px-3 pb-3 pt-10 text-secondary-foreground sm:px-4 sm:pb-4 lg:pt-16"
     >
-      {/* Подвал — полупрозрачная карточка: сквозь неё виден общий фон сайта */}
+      {/* Подвал — полупрозрачная карточка: сквозь неё виден общий фон сайта.
+          Вокруг — та же тонировка, что у последних разделов страниц, чтобы на стыке не было смены тона. */}
       <div className="mx-auto max-w-[1240px] rounded-[36px] border border-(--glass-edge) bg-card/75 px-6 py-10 shadow-lg supports-[backdrop-filter]:backdrop-blur-md sm:rounded-[50px] sm:px-10 lg:py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_auto] gap-8 lg:gap-10 items-start">
           {/* Телефоны: колонка шире, чтобы номер и описание помещались в строку */}
