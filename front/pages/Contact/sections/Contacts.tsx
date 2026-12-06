@@ -70,9 +70,8 @@ export default function Contacts() {
             </h1>
 
             <p className="text-base sm:text-lg text-muted-foreground leading-relaxed mb-8 max-w-prose">
-              Отдел продаж готов ответить на
-              вопросы по подбору оборудования, наличию реагентов и условиям
-              сервисных договоров.
+              Отдел продаж готов ответить на все
+              вопросы по поводу оборудования, реагентов и условиям обслуживания.
             </p>
 
             <Separator className="mb-6 opacity-60" />

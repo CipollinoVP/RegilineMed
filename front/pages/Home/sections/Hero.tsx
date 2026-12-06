@@ -8,7 +8,7 @@ export default function Hero() {
         <p className="catalog-eyebrow">Оборудование и сервис для лабораторий</p>
         <h1 className="catalog-heading mt-2">Ridgeline Med</h1>
         <p className="mt-3 max-w-2xl text-balance text-base leading-relaxed text-muted-foreground md:text-lg">
-          Надёжная работа лаборатории начинается с оборудования и реагентов, подобранных под её задачи. Для диагностики in vitro мы предлагаем решения от проверенных производителей и помогаем встроить их в работу лаборатории. Наши специалисты обучают команду и сопровождают оборудование после запуска, обеспечивая техническую поддержку и сервисное обслуживание.
+          Мы поставляем оборудование и реагенты для диагностики in vitro только от проверенных производителей. Помогаем с подбором и запуском оборудования, обеспечиваем техническую поддержку и полное сервисное обслуживание.
         </p>
         <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
           <SpotlightButton asChild size="lg" className="rounded-full">
