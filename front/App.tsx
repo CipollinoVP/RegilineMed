@@ -82,7 +82,7 @@ function App() {
         <Router>
             <ScrollToTop />
             <div className="app relative isolate flex min-h-screen flex-col">
-                {/* Общий фон сайта: закреплён за окном, разделы едут над ним со своей тонировкой */}
+                {/* Общий фон сайта закреплён за окном */}
                 <div className="site-backdrop" aria-hidden="true">
                     <RidgeLines />
                 </div>

@@ -1,4 +1,4 @@
-import { Moon, Sun } from "lucide-react";
+import { ThemeIcon } from "@/components/common/ThemeIcon";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/lib/theme";
 
@@ -15,25 +15,11 @@ export function ThemeToggle({ className }: { className?: string }) {
       aria-label={label}
       title={label}
       className={cn(
-        "relative inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border/70 bg-background/40 text-foreground transition-colors duration-200 hover:text-primary hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "relative inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border/70 bg-background/40 text-foreground transition-colors duration-200 hover:text-(color:--primary) hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         className
       )}
     >
-      {/* обе иконки в одном месте: одна плавно сменяет другую */}
-      <Sun
-        aria-hidden="true"
-        className={cn(
-          "absolute size-5 transition-[opacity,transform] duration-300 motion-reduce:transition-none",
-          toLight ? "opacity-100 rotate-0 scale-100" : "opacity-0 -rotate-90 scale-50"
-        )}
-      />
-      <Moon
-        aria-hidden="true"
-        className={cn(
-          "absolute size-5 transition-[opacity,transform] duration-300 motion-reduce:transition-none",
-          toLight ? "opacity-0 rotate-90 scale-50" : "opacity-100 rotate-0 scale-100"
-        )}
-      />
+      <ThemeIcon showSun={toLight} />
     </button>
   );
 }

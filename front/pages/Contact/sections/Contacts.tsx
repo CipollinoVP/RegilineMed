@@ -54,7 +54,7 @@ export default function Contacts() {
     <section
       id="контакты"
       data-nav="light"
-      className="relative bg-background/60 text-foreground py-12 sm:py-20 lg:py-24 overflow-x-clip"
+      className="relative text-foreground py-12 sm:py-20 lg:py-24 overflow-x-clip"
     >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
@@ -94,8 +94,7 @@ export default function Contacts() {
             </div>
           </div>
 
-          {/* Правая колонка: контакты на своей подложке (тон сайта, ~80% непрозрачности — рисунок фона едва просвечивает) */}
-          <div className="lg:col-span-7 divide-y divide-border rounded-[28px] border border-(--glass-edge) bg-card/80 px-5 sm:px-8 py-2 shadow-lg supports-[backdrop-filter]:backdrop-blur-sm">
+          <div className="chrome-glass divide-y divide-border rounded-[28px] border px-5 py-2 supports-[backdrop-filter]:backdrop-blur-sm sm:px-8 lg:col-span-7">
             {contactRows.map((item, i) => (
               <div
                 key={i}
@@ -147,8 +146,7 @@ export default function Contacts() {
           <h2 className="text-2xl sm:text-3xl font-medium tracking-tight text-foreground mb-5">
             Как к нам добраться
           </h2>
-          {/* Рамка: бежевая полупрозрачная подложка в тон карточкам, слегка скруглённая */}
-          <div className="max-w-5xl rounded-[28px] border border-(--glass-edge) bg-(--frame-bg) p-2 shadow-lg supports-[backdrop-filter]:backdrop-blur-sm">
+          <div className="chrome-glass max-w-5xl rounded-[28px] border p-2 supports-[backdrop-filter]:backdrop-blur-sm">
             <div className="relative aspect-[4/3] sm:aspect-[16/9] overflow-hidden rounded-[20px] bg-muted">
               <iframe
                 src="https://api-maps.yandex.ru/frame/v1/-/CXsB7S1S?lang=ru_RU"
@@ -175,7 +173,7 @@ export default function Contacts() {
               в рабочее время.
             </p>
           </div>
-          <div className="lg:col-span-7 rounded-[50px] border border-border/80 bg-card px-7 py-8 sm:px-10 sm:py-10 shadow-lg">
+          <div className="chrome-glass rounded-[50px] border px-7 py-8 supports-[backdrop-filter]:backdrop-blur-sm sm:px-10 sm:py-10 lg:col-span-7">
             <RequestForm
               source="contacts"
               idPrefix="contacts"

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "@/components/common/Link";
 import { Logo } from "@/components/common/Logo";
 import RequestForm from "@/components/common/RequestForm";
-import { Button } from "@/components/ui/button";
+import { SpotlightButton } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -54,23 +54,21 @@ export default function Footer() {
     <footer
       id="footer"
       data-nav="light"
-      className="relative bg-background/60 px-3 pb-3 pt-10 text-secondary-foreground sm:px-4 sm:pb-4 lg:pt-16"
+      className="relative px-3 pb-3 pt-10 text-secondary-foreground sm:px-4 sm:pb-4 lg:pt-16"
     >
-      {/* Подвал — полупрозрачная карточка: сквозь неё виден общий фон сайта.
-          Вокруг — та же тонировка, что у последних разделов страниц, чтобы на стыке не было смены тона. */}
-      <div className="mx-auto max-w-[1240px] rounded-[36px] border border-(--glass-edge) bg-card/75 px-6 py-10 shadow-lg supports-[backdrop-filter]:backdrop-blur-md sm:rounded-[50px] sm:px-10 lg:py-12">
+      <div className="chrome-glass mx-auto max-w-[1240px] rounded-[36px] border px-6 py-10 sm:rounded-[50px] sm:px-10 lg:py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_auto] gap-8 lg:gap-10 items-start">
           {/* Телефоны: колонка шире, чтобы номер и описание помещались в строку */}
           <div className="flex flex-col gap-4">
             <h2 className="text-sm font-medium tracking-wide uppercase text-secondary-foreground/90 flex items-center gap-2">
               <Phone className="size-4 text-primary" aria-hidden="true" />
-              Контакты лаборатории
+              Контакты компании
             </h2>
             <ul className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm text-secondary-foreground/90" role="list">
               <li className="col-span-2 grid grid-cols-subgrid items-baseline">
                 <a
                   href="tel:+79777021755"
-                  className="font-medium whitespace-nowrap hover:text-primary transition-colors duration-180 inline-block py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
+                  className="chrome-link inline-block rounded-xs py-0.5 font-medium whitespace-nowrap"
                 >
                   +7 (977) 702-17-55
                 </a>
@@ -79,7 +77,7 @@ export default function Footer() {
               <li className="col-span-2 grid grid-cols-subgrid items-baseline">
                 <a
                   href="tel:+79777899107"
-                  className="font-medium whitespace-nowrap hover:text-primary transition-colors duration-180 inline-block py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
+                  className="chrome-link inline-block rounded-xs py-0.5 font-medium whitespace-nowrap"
                 >
                   +7 (977) 789-91-07
                 </a>
@@ -88,7 +86,7 @@ export default function Footer() {
               <li className="col-span-2 grid grid-cols-subgrid items-baseline">
                 <a
                   href="tel:+79777021725"
-                  className="font-medium whitespace-nowrap hover:text-primary transition-colors duration-180 inline-block py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
+                  className="chrome-link inline-block rounded-xs py-0.5 font-medium whitespace-nowrap"
                 >
                   +7 (977) 702-17-25
                 </a>
@@ -97,14 +95,12 @@ export default function Footer() {
             </ul>
 
             <div className="pt-2">
-              <Button
-                variant="default"
-                size="default"
+              <SpotlightButton
                 onClick={() => setModalOpen(true)}
-                className="rounded-full px-6 bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs transition-colors duration-180 font-medium"
+                className="footer-callback-button rounded-full px-6"
               >
                 Запросить звонок
-              </Button>
+              </SpotlightButton>
             </div>
           </div>
 
@@ -118,7 +114,7 @@ export default function Footer() {
               <li>
                 <Link
                   to="/privacy-policy"
-                  className="inline-block py-0.5 text-primary no-underline transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                  className="chrome-link inline-block rounded-sm py-0.5 font-medium no-underline"
                 >
                   Политика конфиденциальности
                 </Link>
@@ -126,7 +122,7 @@ export default function Footer() {
               <li>
                 <Link
                   to="/terms"
-                  className="inline-block py-0.5 text-primary no-underline transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                  className="chrome-link inline-block rounded-sm py-0.5 font-medium no-underline"
                 >
                   Пользовательское соглашение
                 </Link>
@@ -143,23 +139,22 @@ export default function Footer() {
             <div className="text-sm">
               <a
                 href="mailto:sales@ridgelinemed.ru"
-                className="font-medium text-secondary-foreground/90 hover:text-primary transition-colors duration-180 inline-block py-0.5 break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xs"
+                className="chrome-link inline-block rounded-xs py-0.5 font-medium break-words"
               >
                 sales@ridgelinemed.ru
               </a>
             </div>
           </div>
 
-          {/* Логотип справа, сразу над годом с названием; блок прижат к правому нижнему углу карточки */}
-          <div className="flex flex-col items-start justify-end gap-3 md:col-span-2 md:items-end md:self-stretch lg:col-span-1">
+          <div className="flex flex-col items-start gap-3 md:col-span-2 md:items-end md:self-stretch lg:col-span-1 lg:grid lg:grid-rows-[1fr_auto_1fr] lg:justify-items-end">
             <Link
               to="/"
               aria-label="Главная страница"
-              className="inline-block rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="group/logo inline-block rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:row-start-2"
             >
               <Logo className="h-24 w-auto" />
             </Link>
-            <p className="text-xs leading-relaxed text-secondary-foreground/75 md:text-right">
+            <p className="text-xs leading-relaxed text-secondary-foreground/75 md:text-right lg:row-start-3 lg:self-start">
               © {currentYear} Ridgeline Med.
             </p>
           </div>

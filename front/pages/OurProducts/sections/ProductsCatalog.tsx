@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Link } from "@/components/common/Link";
-import { Button } from "@/components/ui/button";
+import { Button, SpotlightButton } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -36,15 +36,6 @@ const FILTERS: { value: Filter; label: string }[] = [
 
 function parseFilter(value: string | null): Filter {
   return value === "analyzers" || value === "reagents" ? value : "all";
-}
-
-function moveQuoteGlow(event: PointerEvent<HTMLButtonElement>) {
-  if (event.pointerType === "touch") return;
-
-  const button = event.currentTarget;
-  const { left, top } = button.getBoundingClientRect();
-  button.style.setProperty("--quote-glow-x", `${event.clientX - left}px`);
-  button.style.setProperty("--quote-glow-y", `${event.clientY - top}px`);
 }
 
 export default function ProductsCatalog() {
@@ -117,16 +108,16 @@ export default function ProductsCatalog() {
     <section
       id="каталог-товаров"
       data-nav="light"
-      className="relative overflow-x-clip bg-background/60 py-16 text-foreground md:py-20 lg:py-24"
+      className="catalog-section"
     >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
         <div className="flex flex-col items-center text-center">
 
-          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+          <span className="catalog-eyebrow">
             Каталог оборудования
           </span>
 
-          <h1 className="mt-2 text-balance text-3xl font-medium tracking-tight text-foreground sm:text-4xl md:text-5xl lg:text-[2.75rem]">
+          <h1 className="catalog-heading mt-2">
             Наша продукция
           </h1>
 
@@ -199,11 +190,11 @@ export default function ProductsCatalog() {
                 data-reveal
                 data-dim-item
                 data-product-card
-                className="product-card-beige group flex flex-col justify-between rounded-[50px] border p-6 shadow-md"
+                className="product-card-beige catalog-card group flex flex-col justify-between"
               >
                 <div className="flex flex-col items-start">
                   {/* Название — в капсуле, под ним тип товара */}
-                  <h2 className="self-center text-center rounded-full border border-(--pc-pill-border) bg-(--pc-pill-bg) px-5 py-2 text-lg font-medium leading-snug tracking-tight text-(--pc-ink) md:text-xl">
+                  <h2 className="catalog-card-title self-center">
                     {product.name}
                   </h2>
 
@@ -233,16 +224,14 @@ export default function ProductsCatalog() {
                     <Link to={productUrl(product.type_product, product.id)}>Подробнее</Link>
                   </Button>
 
-                  <Button
+                  <SpotlightButton
                     variant="dark"
                     size="sm"
                     onClick={() => openQuoteModal(product.name)}
-                    onPointerEnter={moveQuoteGlow}
-                    onPointerMove={moveQuoteGlow}
-                    className="product-quote-button flex-1 min-w-[130px] rounded-full"
+                    className="flex-1 min-w-[130px] rounded-full"
                   >
                     Запросить КП
-                  </Button>
+                  </SpotlightButton>
                 </div>
               </article>
             ))}

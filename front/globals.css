@@ -5,6 +5,34 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@utility chrome-glass {
+  @apply border-border/60 bg-background/95 shadow-[0_10px_32px_-12px_var(--chrome-shadow)] supports-[backdrop-filter]:bg-background/65 supports-[backdrop-filter]:backdrop-blur-md supports-[backdrop-filter]:backdrop-saturate-150;
+}
+
+@utility chrome-link {
+  @apply text-foreground transition-colors duration-200 hover:text-(color:--primary) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
+}
+
+@utility catalog-section {
+  @apply relative overflow-x-clip py-16 text-foreground md:py-20 lg:py-24;
+}
+
+@utility catalog-heading {
+  @apply text-balance text-3xl font-medium tracking-tight text-foreground sm:text-4xl md:text-5xl lg:text-[2.75rem];
+}
+
+@utility catalog-eyebrow {
+  @apply text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground;
+}
+
+@utility catalog-card {
+  @apply rounded-[50px] border p-6 shadow-md;
+}
+
+@utility catalog-card-title {
+  @apply rounded-full border border-(--pc-pill-border) bg-(--pc-pill-bg) px-5 py-2 text-center text-lg font-medium leading-snug tracking-tight text-(color:--pc-ink) md:text-xl;
+}
+
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);
@@ -872,7 +900,7 @@ html body[data-scroll-locked] {
     transform 100ms ease-in-out;
 }
 @media (hover: hover) {
-  .btn-gradient:hover:where(:not(.product-quote-button)) {
+  .btn-gradient:hover:where(:not(.btn-spotlight)) {
     background-position: 100% 50%;
   }
 }
@@ -887,12 +915,12 @@ html body[data-scroll-locked] {
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .product-quote-button {
+  .btn-spotlight {
     position: relative;
     isolation: isolate;
   }
 
-  .product-quote-button::before {
+  .btn-spotlight::before {
     content: "";
     position: absolute;
     z-index: -1;
@@ -900,7 +928,7 @@ html body[data-scroll-locked] {
     border-radius: inherit;
     pointer-events: none;
     background: radial-gradient(
-      circle 60px at var(--quote-glow-x, 50%) var(--quote-glow-y, 50%),
+      circle 60px at var(--button-glow-x, 50%) var(--button-glow-y, 50%),
       rgb(255 246 225 / 0.26),
       transparent
     );
@@ -908,7 +936,7 @@ html body[data-scroll-locked] {
     transition: opacity 160ms ease-out;
   }
 
-  .product-quote-button:hover::before {
+  .btn-spotlight:hover::before {
     opacity: 1;
   }
 }
@@ -999,7 +1027,7 @@ html body[data-scroll-locked] {
 
 /* --- Общий фон сайта ---
    В обеих темах — золотые контурные линии «хребта» из светлого макета, закреплённые за окном
-   (position: fixed — работает и на iOS). Разделы поверх полупрозрачны: у каждого своя тонировка. */
+   (position: fixed — работает и на iOS). */
 .site-backdrop {
   position: fixed;
   inset: 0;
@@ -1146,10 +1174,8 @@ html body[data-scroll-locked] {
   --btn-ghost-bg: rgb(244 233 216 / 0.72);
   --btn-ghost-bg-hover: rgb(244 233 216 / 0.92);
   --btn-ghost-border: rgb(122 92 62 / 0.28);
-  /* стеклянные панели (шапка, подвал, боковая панель контактов) */
-  --glass-edge: rgb(122 92 62 / 0.27);
+  /* стеклянные панели */
   --chrome-shadow: rgb(122 92 62 / 0.42);
-  --frame-bg: rgb(209 172 117 / 0.35);
   /* текст ссылок и иконок: золото на светлом не читается, поэтому бронза */
   --link-ink: #7a5c3e;
   --link-ink-hover: #5e4129;
@@ -1160,13 +1186,11 @@ html.dark {
   --pc-pill-bg: rgb(0 0 0 / 0.15);
   --pc-pill-border: rgb(255 255 255 / 0.35);
   --btn-dark-ink: var(--foreground);
-  --btn-ghost-ink: var(--foreground);
-  --btn-ghost-bg: hsl(30 28% 12% / 0.28);
-  --btn-ghost-bg-hover: hsl(30 28% 12% / 0.5);
-  --btn-ghost-border: hsl(30 28% 12% / 0.6);
-  --glass-edge: hsl(36 45% 72% / 0.22);
+  --btn-ghost-ink: #3a271b;
+  --btn-ghost-bg: #e5cda9;
+  --btn-ghost-bg-hover: #f2dfc0;
+  --btn-ghost-border: #d1ac75;
   --chrome-shadow: rgb(0 0 0 / 0.65);
-  --frame-bg: hsl(34 36% 41% / 0.35);
 }
 
 /* --- Светлая тема: точечные отличия от тёмной --- */
@@ -1192,6 +1216,9 @@ html:not(.dark) .btn-gradient--dark {
   --primary-glow: #e6c894;
   --primary-deep: #b98d52;
   background-color: #d4a862;
+}
+
+html:not(.dark) :is(.btn-gradient--dark, .footer-callback-button) {
   box-shadow: inset 0 1px 0 rgb(243 237 226 / 0.35);
 }
 

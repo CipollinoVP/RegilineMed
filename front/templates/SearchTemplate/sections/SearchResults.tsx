@@ -63,7 +63,7 @@ export default function SearchResults() {
     <section
       id="search-template-section"
       data-nav="light"
-      className="bg-background/60 text-foreground py-12 md:py-20"
+      className="text-foreground py-12 md:py-20"
     >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
         <header className="mb-10 md:mb-14">

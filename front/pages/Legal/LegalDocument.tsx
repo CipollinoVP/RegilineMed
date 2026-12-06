@@ -42,7 +42,7 @@ function Inline({ parts }: { parts: LegalInline[] }) {
 /** Страница юридического документа: заголовок, дата публикации, разделы. */
 export default function LegalDocument({ doc }: { doc: LegalDocumentData }) {
   return (
-    <section data-nav="light" className="relative w-full bg-background/60 text-foreground py-16 sm:py-20 lg:py-24 overflow-x-clip">
+    <section data-nav="light" className="relative w-full text-foreground py-16 sm:py-20 lg:py-24 overflow-x-clip">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
         <article className="mx-auto max-w-[900px] rounded-[36px] sm:rounded-[50px] border border-border bg-card text-card-foreground px-6 py-10 sm:px-12 sm:py-14 shadow-sm">
           <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-balance leading-tight">{doc.title}</h1>

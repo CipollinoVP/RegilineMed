@@ -61,4 +61,27 @@ function Button({
   )
 }
 
-export { Button, buttonVariants }
+function moveButtonGlow(event: React.PointerEvent<HTMLButtonElement>) {
+  if (event.pointerType === "touch") return
+
+  const button = event.currentTarget
+  const { left, top } = button.getBoundingClientRect()
+  button.style.setProperty("--button-glow-x", `${event.clientX - left}px`)
+  button.style.setProperty("--button-glow-y", `${event.clientY - top}px`)
+}
+
+function SpotlightButton({
+  className,
+  ...props
+}: Omit<React.ComponentProps<typeof Button>, "onPointerEnter" | "onPointerMove">) {
+  return (
+    <Button
+      {...props}
+      className={cn("btn-spotlight", className)}
+      onPointerEnter={moveButtonGlow}
+      onPointerMove={moveButtonGlow}
+    />
+  )
+}
+
+export { Button, SpotlightButton, buttonVariants }

@@ -22,7 +22,7 @@ function DesktopNavigation() {
           <li key={item.id} data-index={i} className="relative py-2">
             <Link
               to={item.href}
-              className="text-lg font-medium tracking-normal text-foreground transition-colors duration-200 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm py-1"
+              className="chrome-link rounded-sm py-1 text-lg font-medium tracking-normal"
             >
               {item.label}
             </Link>
@@ -118,13 +118,13 @@ export default function Header() {
       <div
         className={`pointer-events-auto mx-auto flex h-20 max-w-[1240px] items-center justify-between rounded-full border px-5 transition-[background-color,box-shadow,border-color,backdrop-filter] duration-300 ease-in-out sm:px-8 md:h-24 ${
           glass
-            ? "border-border/60 bg-background/95 shadow-[0_10px_32px_-12px_var(--chrome-shadow)] supports-[backdrop-filter]:bg-background/65 supports-[backdrop-filter]:backdrop-blur-md supports-[backdrop-filter]:backdrop-saturate-150"
+            ? "chrome-glass"
             : "border-border/70 bg-background/90 shadow-[0_8px_24px_-14px_var(--chrome-shadow)] supports-[backdrop-filter]:bg-background/80 supports-[backdrop-filter]:backdrop-blur-sm"
         }`}
       >
         <Link
           to="/"
-          className="flex items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="group/logo flex items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Главная страница"
         >
           <Logo className="h-14 w-auto md:h-[72px]" />
@@ -162,7 +162,7 @@ export default function Header() {
                 <Link
                   to={item.href}
                   onClick={() => setIsOpen(false)}
-                  className="block rounded-full px-4 py-3 text-lg font-medium text-foreground transition-colors hover:bg-accent hover:text-primary"
+                  className="block rounded-full px-4 py-3 text-lg font-medium text-foreground transition-colors hover:bg-accent hover:text-(color:--primary)"
                 >
                   {item.label}
                 </Link>

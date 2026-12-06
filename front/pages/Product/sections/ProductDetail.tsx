@@ -228,7 +228,7 @@ export default function ProductDetail({ className }: ProductDetailProps) {
     };
   }, [type, id, reloadKey]);
 
-  const wrapper = `relative w-full bg-background/60 text-foreground py-16 sm:py-20 lg:py-24 overflow-x-clip ${className || ""}`;
+  const wrapper = `relative w-full text-foreground py-16 sm:py-20 lg:py-24 overflow-x-clip ${className || ""}`;
 
   if (status === "loading") {
     return (
