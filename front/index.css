@@ -18,7 +18,7 @@
   --primary: #d1ac75;
   --primary-foreground: #1d1811;
   --catalog-filter-selected: hsl(36 50% 64%);
-  --catalog-filter-selected-text: hsl(30 30% 10%);
+  --catalog-filter-selected-text: #fff;
   --secondary: #eadcc6;
   --secondary-foreground: var(--foreground);
   --muted: #efe2cd;

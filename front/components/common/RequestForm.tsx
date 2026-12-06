@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, SpotlightButton } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -29,6 +29,7 @@ export interface RequestFormProps {
   /** Текст, который уйдёт комментарием, если поля комментария нет. */
   defaultCommentary?: string;
   submitLabel?: string;
+  submitSpotlight?: boolean;
   successText?: string;
   /** Кнопка «Закрыть» после успешной отправки (для модальных окон). */
   onClose?: () => void;
@@ -49,6 +50,7 @@ export default function RequestForm({
   commentaryPlaceholder = "",
   defaultCommentary = "",
   submitLabel = "Отправить заявку",
+  submitSpotlight = false,
   successText = "Спасибо! Заявка принята, специалист свяжется с вами в ближайшее время.",
   onClose,
   idPrefix = "req",
@@ -133,6 +135,8 @@ export default function RequestForm({
       *
     </span>
   );
+
+  const SubmitButton = submitSpotlight ? SpotlightButton : Button;
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
@@ -292,7 +296,7 @@ export default function RequestForm({
         </ConsentCheckbox>
       </fieldset>
 
-      <Button type="submit" disabled={submitting} className="w-full sm:w-auto min-h-11 rounded-full px-8">
+      <SubmitButton type="submit" disabled={submitting} className="w-full sm:w-auto min-h-11 rounded-full px-8">
         {submitting ? (
           <>
             <Loader2 className="size-4 animate-spin mr-2" aria-hidden="true" />
@@ -301,7 +305,7 @@ export default function RequestForm({
         ) : (
           submitLabel
         )}
-      </Button>
+      </SubmitButton>
     </form>
   );
 }
