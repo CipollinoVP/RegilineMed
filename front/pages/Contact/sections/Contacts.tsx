@@ -3,6 +3,14 @@ import { Separator } from "@/components/ui/separator";
 import { Link } from "@/components/common/Link";
 import RequestForm from "@/components/common/RequestForm";
 
+/** Ключ Google Maps Embed API из env (GOOGLE_API_KEY, подставляется при сборке). */
+const GOOGLE_API_KEY = (import.meta.env.GOOGLE_API_KEY || "").trim();
+const MAP_QUERY = "Ulitsa Vil'gel'ma Pika, 11, Moscow";
+const MAP_SRC = GOOGLE_API_KEY
+  ? `https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(GOOGLE_API_KEY)}&q=${encodeURIComponent(MAP_QUERY)}`
+  : null;
+const MAP_FALLBACK_URL = "https://yandex.ru/maps/-/CXsBUE52";
+
 interface ContactRow {
   label: string;
   value: string;
@@ -147,15 +155,27 @@ export default function Contacts() {
           </h2>
           <div className="chrome-glass max-w-5xl rounded-[28px] border p-2 supports-[backdrop-filter]:backdrop-blur-sm">
             <div className="relative aspect-[4/3] sm:aspect-[16/9] overflow-hidden rounded-[20px] bg-muted">
-              <iframe
-                src="https://api-maps.yandex.ru/frame/v1/-/CXsB7S1S?lang=ru_RU"
-                title="Карта: как к нам добраться"
-                className="absolute inset-0 h-full w-full"
-                frameBorder={0}
-                loading="lazy"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-              />
+              {MAP_SRC ? (
+                <iframe
+                  title="Карта: Москва, ул. Вильгельма Пика, 11"
+                  src={MAP_SRC}
+                  className="absolute inset-0 h-full w-full border-0"
+                  loading="lazy"
+                  allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
+              ) : (
+                // Ключ не задан при сборке — вместо пустой рамки ссылка на карту
+                <a
+                  href={MAP_FALLBACK_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-primary no-underline hover:text-primary/80"
+                >
+                  <MapPin className="size-8" aria-hidden="true" />
+                  <span className="text-base">Открыть на карте</span>
+                </a>
+              )}
             </div>
           </div>
         </div>
