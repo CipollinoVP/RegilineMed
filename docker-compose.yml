@@ -24,6 +24,8 @@ services:
       context: ./front
       args:
         VITE_API_URL: /
+        # Ключ Google Maps для карты в контактах — из корневого .env
+        GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
     restart: unless-stopped
     expose:
       - "80"
