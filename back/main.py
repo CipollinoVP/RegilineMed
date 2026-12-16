@@ -812,13 +812,6 @@ async def process_mail(request: Request, data: MailRequest, subject: str, intro:
     if not ip_limiter.allow(client_ip(request)):
         return JSONResponse(content={"error": "Слишком много заявок, попробуйте позже"}, status_code=429)
 
-    # факт и время согласий — в письмо, чтобы они были зафиксированы
-    agreed_at = time.strftime("%d.%m.%Y %H:%M:%S UTC", time.gmtime())
-    rows = rows + [
-        ("Политика конфиденциальности", f"ознакомлен ({agreed_at})"),
-        ("Пользовательское соглашение", f"принято ({agreed_at})"),
-    ]
-
     send_confirmation = bool(data.email) and email_limiter.allow(data.email.lower())
 
     try:
