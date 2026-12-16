@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AlertCircle, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, SpotlightButton } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog,
@@ -13,6 +13,7 @@ import {
 import { Link } from "@/components/common/Link";
 import RequestForm from "@/components/common/RequestForm";
 import ProductGallery from "@/components/common/ProductGallery";
+import ProductLabel from "@/components/common/ProductLabel";
 import orderIcon from "@/assets/order.png";
 import {
   getProduct,
@@ -290,9 +291,10 @@ export default function ProductDetail({ className }: ProductDetailProps) {
           >
             <Card className="bg-card text-card-foreground border-border shadow-sm rounded-[50px] p-8 sm:p-10">
               <CardContent className="p-0 flex flex-col">
-                <span className="text-xs uppercase tracking-[0.08em] font-semibold text-muted-foreground mb-2">
-                  {isAnalyzer ? "Анализатор" : "Реагент"}
-                </span>
+                <ProductLabel
+                  shortTitle={product.short_title}
+                  className="mb-2 text-muted-foreground"
+                />
 
                 <h1 className="text-2xl sm:text-3xl lg:text-[2rem] font-medium tracking-tight text-balance leading-tight mb-4">
                   {product.name}
@@ -315,12 +317,12 @@ export default function ProductDetail({ className }: ProductDetailProps) {
                   </dl>
                 )}
 
-                <Button
+                <SpotlightButton
                   onClick={() => setIsModalOpen(true)}
-                  className="w-full sm:w-auto self-start px-8 py-3 text-sm font-medium rounded-full shadow-xs"
+                  className="w-full sm:w-auto self-start px-8 py-3 text-sm font-medium rounded-full shadow-xs not-dark:text-foreground"
                 >
                   Запросить КП
-                </Button>
+                </SpotlightButton>
               </CardContent>
             </Card>
 
@@ -342,7 +344,7 @@ export default function ProductDetail({ className }: ProductDetailProps) {
         <DataTable title="Ключевые преимущества" rows={product.preferences} />
         <DataTable title="Характеристики" rows={product.characteristics} />
         <DataTable title="Решаемые задачи" rows={product.tasks} />
-        {isAnalyzer && <DataTable title="Диапазоны" rows={product.ranges} />}
+        {isAnalyzer && <DataTable title="Меню тестов" rows={product.ranges} />}
         {isAnalyzer && <DataTable title="Технические характеристики" rows={product.tech_characteristics} />}
       </div>
 

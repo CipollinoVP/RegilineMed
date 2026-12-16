@@ -29,6 +29,7 @@ export interface RequestFormProps {
   /** Текст, который уйдёт комментарием, если поля комментария нет. */
   defaultCommentary?: string;
   submitLabel?: string;
+  submitClassName?: string;
   submitSpotlight?: boolean;
   successText?: string;
   /** Кнопка «Закрыть» после успешной отправки (для модальных окон). */
@@ -70,6 +71,7 @@ export default function RequestForm({
   commentaryPlaceholder = "",
   defaultCommentary = "",
   submitLabel = "Отправить заявку",
+  submitClassName = "",
   submitSpotlight = false,
   successText = "Спасибо! Заявка принята, специалист свяжется с вами в ближайшее время.",
   onClose,
@@ -335,7 +337,11 @@ export default function RequestForm({
         </ConsentCheckbox>
       </fieldset>
 
-      <SubmitButton type="submit" disabled={submitting} className="w-full sm:w-auto min-h-11 rounded-full px-8">
+      <SubmitButton
+        type="submit"
+        disabled={submitting}
+        className={`w-full sm:w-auto min-h-11 rounded-full px-8 ${submitClassName}`}
+      >
         {submitting ? (
           <>
             <Loader2 className="size-4 animate-spin mr-2" aria-hidden="true" />

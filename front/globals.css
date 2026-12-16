@@ -1169,7 +1169,7 @@ html body[data-scroll-locked] {
   --pc-pill-bg: rgb(244 233 216 / 0.62);
   --pc-pill-border: rgb(122 92 62 / 0.2);
   /* кнопки на карточках: «Подробнее» — молочное стекло, «Запросить КП» — золото */
-  --btn-dark-ink: var(--primary-foreground);
+  --btn-dark-ink: var(--foreground);
   --btn-ghost-ink: var(--foreground);
   --btn-ghost-bg: rgb(244 233 216 / 0.72);
   --btn-ghost-bg-hover: rgb(244 233 216 / 0.92);
@@ -1210,12 +1210,16 @@ html:not(.dark) .product-card-beige {
   }
 }
 
-/* «Запросить КП» на карточке — насыщенное золото вместо тёмной кнопки */
+/* Золотой вариант кнопки в светлой теме */
 html:not(.dark) .btn-gradient--dark {
-  --primary: #d4a862;
-  --primary-glow: #e6c894;
-  --primary-deep: #b98d52;
-  background-color: #d4a862;
+  --primary: #e0bc85;
+  --primary-glow: #efd3a7;
+  --primary-deep: #dcb782;
+  background-color: var(--primary);
+}
+
+html:not(.dark) .footer-callback-button {
+  color: var(--foreground);
 }
 
 html:not(.dark) :is(.btn-gradient--dark, .footer-callback-button) {

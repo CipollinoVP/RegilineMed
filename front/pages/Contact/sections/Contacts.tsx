@@ -180,6 +180,8 @@ export default function Contacts() {
               commentaryLabel="Сообщение"
               commentaryPlaceholder="Ваш вопрос о подборе оборудования, наличии реагентов или сервисе"
               submitLabel="Отправить"
+              submitClassName="not-dark:text-foreground"
+              submitSpotlight
             />
           </div>
         </div>

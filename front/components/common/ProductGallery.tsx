@@ -65,7 +65,7 @@ export default function ProductGallery({ images, alt, className }: ProductGaller
       onKeyDown={onKeyDown}
     >
       <div
-        className="relative aspect-[4/3] overflow-hidden rounded-[34px] bg-background select-none"
+        className="relative aspect-[4/3] overflow-hidden rounded-[34px] bg-card select-none"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
@@ -125,7 +125,7 @@ export default function ProductGallery({ images, alt, className }: ProductGaller
               aria-label={`Фото ${i + 1}`}
               onClick={() => go(i)}
               className={cn(
-                "relative h-16 w-20 shrink-0 overflow-hidden rounded-xl border bg-background transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "relative h-16 w-20 shrink-0 overflow-hidden rounded-xl border bg-card transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 i === index ? "border-primary ring-1 ring-primary" : "border-border opacity-70 hover:opacity-100"
               )}
             >

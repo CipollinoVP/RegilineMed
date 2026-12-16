@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import RequestForm from "@/components/common/RequestForm";
 import ProductThumbLink from "@/components/common/ProductThumbLink";
+import ProductLabel from "@/components/common/ProductLabel";
 import { useStaggerReveal } from "@/hooks/useStaggerReveal";
 import {
   getProducts,
@@ -193,14 +194,15 @@ export default function ProductsCatalog() {
                 className="product-card-beige catalog-card group flex flex-col justify-between"
               >
                 <div className="flex flex-col items-start">
-                  {/* Название — в капсуле, под ним тип товара */}
+                  {/* Название — в капсуле, под ним короткая подпись */}
                   <h2 className="catalog-card-title self-center">
                     {product.name}
                   </h2>
 
-                  <span className="mt-3 block self-center px-1 text-center text-xs font-semibold uppercase tracking-[0.08em] text-(--pc-ink-soft)">
-                    {product.type_product === "analyzer" ? "Анализатор" : "Реагент"}
-                  </span>
+                  <ProductLabel
+                    shortTitle={product.short_title}
+                    className="mt-3 w-full px-1 text-center text-(color:--pc-ink-soft)"
+                  />
 
                   {product.photo && (
                     <ProductThumbLink

@@ -11,7 +11,7 @@ export default function Hero() {
           Мы поставляем оборудование и реагенты для диагностики in vitro только от проверенных производителей. Помогаем с подбором и запуском оборудования, обеспечиваем техническую поддержку и полное сервисное обслуживание.
         </p>
         <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
-          <SpotlightButton asChild size="lg" className="rounded-full">
+          <SpotlightButton asChild size="lg" className="rounded-full not-dark:text-foreground">
             <Link to="/наша-продукция">Наша продукция</Link>
           </SpotlightButton>
           <Button asChild variant="outline" size="lg" className="rounded-full dark:bg-accent/85 dark:hover:bg-accent">

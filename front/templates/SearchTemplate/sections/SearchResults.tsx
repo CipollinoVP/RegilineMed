@@ -5,6 +5,7 @@ import { Link } from "@/components/common/Link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useStaggerReveal } from "@/hooks/useStaggerReveal";
+import ProductLabel from "@/components/common/ProductLabel";
 import { THUMB_PADDING } from "@/components/common/ProductThumbLink";
 import {
   getProducts,
@@ -135,13 +136,14 @@ export default function SearchResults() {
                   to={productUrl(p.type_product, p.id)}
                   className="product-card-beige group flex flex-col rounded-[50px] border p-6 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--pc-ink)/70"
                 >
-                  {/* Название — в капсуле, под ним тип товара */}
+                  {/* Название — в капсуле, под ним короткая подпись */}
                   <h2 className="self-center text-center rounded-full border border-(--pc-pill-border) bg-(--pc-pill-bg) px-5 py-2 text-lg font-medium leading-snug tracking-tight text-(--pc-ink) md:text-xl decoration-(--pc-ink)/60 underline-offset-4 group-hover:underline">
                     {p.name}
                   </h2>
-                  <span className="mt-3 self-center px-1 text-center text-xs font-semibold uppercase tracking-[0.08em] text-(--pc-ink-soft)">
-                    {p.type_product === "analyzer" ? "Анализатор" : "Реагент"}
-                  </span>
+                  <ProductLabel
+                    shortTitle={p.short_title}
+                    className="mt-3 w-full px-1 text-center text-(color:--pc-ink-soft)"
+                  />
                   {p.photo && (
                     <div className={`product-thumb mt-4 w-full aspect-[4/3] overflow-hidden rounded-[26px] ${THUMB_PADDING[p.type_product]}`}>
                       <img

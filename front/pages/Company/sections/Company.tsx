@@ -1,15 +1,15 @@
-import { GraduationCap, Microscope, ShieldCheck, Wrench } from "lucide-react";
+import { GraduationCap, Microscope, SlidersHorizontal, Wrench } from "lucide-react";
 import RequestForm from "@/components/common/RequestForm";
 import { useStaggerReveal } from "@/hooks/useStaggerReveal";
 
 const DIRECTIONS = [
   {
-    Icon: Microscope,
+    Icon: SlidersHorizontal,
     title: "Индивидуальный подход",
     text: "Учитываем перечень исследований, нагрузку и рабочие процессы при подборе оборудования и реагентов.",
   },
   {
-    Icon: ShieldCheck,
+    Icon: Microscope,
     title: "Проверенные производители",
     text: "Работаем с производителями, которым доверяем. До поставки помогаем сравнить характеристики продукции, отметим сильные и слабые стороны.",
   },
@@ -101,6 +101,7 @@ export default function Company() {
                 commentaryLabel="Ваш вопрос"
                 commentaryPlaceholder="Опишите задачу или задайте вопрос о сотрудничестве"
                 submitLabel="Отправить запрос"
+                submitClassName="not-dark:text-foreground"
                 submitSpotlight
                 successText="Спасибо! Мы получили ваш запрос и свяжемся с вами по указанным контактам."
               />

@@ -23,6 +23,7 @@ export interface ProductListItem {
   id: number;
   type_product: ProductType;
   name: string;
+  short_title?: string | null;
   photo: string;
   announce: string;
 }
@@ -39,6 +40,7 @@ export interface ProductDetail {
   order_url: string | null;
   order_title: string | null;
   name: string;
+  short_title?: string | null;
   announce: string;
   short_description: string;
   register_number: string;
