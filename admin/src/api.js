@@ -3,8 +3,8 @@
 export const API_URL = "https://ridgelinemed.ru";
 
 export const TEXT_FIELDS = {
-  analyzer: ["name", "announce", "short_description", "register_number", "description"],
-  reagent: ["name", "announce", "short_description", "register_number", "description", "principle"],
+  analyzer: ["name", "short_title", "announce", "short_description", "register_number", "description"],
+  reagent: ["name", "short_title", "announce", "short_description", "register_number", "description", "principle"],
 };
 
 export const TABLE_FIELDS = {
@@ -14,6 +14,7 @@ export const TABLE_FIELDS = {
 
 export const LABELS = {
   name: "Название",
+  short_title: "Короткий заголовок (подпись типа на карточке)",
   announce: "Анонс (в списке товаров)",
   short_description: "Краткое описание",
   register_number: "Регистрационное удостоверение",
@@ -29,6 +30,9 @@ export const LABELS = {
 export const MULTILINE = new Set(["short_description", "description", "principle"]);
 
 export const TYPE_LABELS = { analyzer: "Анализатор", reagent: "Реагент" };
+
+/** Что бэкенд подставит в short_title, если оставить поле пустым. */
+export const SHORT_TITLE_PLACEHOLDER = { analyzer: "Пусто — «Анализатор»", reagent: "Пусто — не задан" };
 
 export const VIDEO_HOST = "runtime.video.cloud.yandex.net";
 

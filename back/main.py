@@ -94,6 +94,7 @@ def get_products():
             "name": analyzer.name,
             "photo": analyzer.photo_path,
             "announce": analyzer.announce,
+            "short_title": analyzer.short_title or SHORT_TITLE_DEFAULT["analyzer"],
             "id": analyzer.id,
             "type_product": "analyzer",
         })
@@ -102,6 +103,7 @@ def get_products():
             "name": reagent.name,
             "photo": reagent.photo_path,
             "announce": reagent.announce,
+            "short_title": reagent.short_title or SHORT_TITLE_DEFAULT["reagent"],
             "id": reagent.id,
             "type_product": "reagent",
         })
@@ -143,6 +145,7 @@ def product_detail(product, type_product: str) -> dict:
         "video": product.video or None,
         "order_url": product.order_url or None,
         "order_title": product.order_title or None,
+        "short_title": product.short_title or SHORT_TITLE_DEFAULT[type_product],
     }
     for field in TEXT_FIELDS[type_product]:
         result[field] = getattr(product, field)
@@ -296,6 +299,21 @@ def normalize_order_title(value) -> Optional[str]:
 ORDER_NORMALIZERS = {"order_url": normalize_order_url, "order_title": normalize_order_title}
 
 
+# --- Короткий заголовок (подпись типа на карточке товара) -----------------------
+
+# Пустое значение -> значение по умолчанию: у анализатора колонка обязательная
+# (по умолчанию «Анализатор»), у реагента может быть NULL.
+SHORT_TITLE_DEFAULT = {"analyzer": "Анализатор", "reagent": None}
+MAX_SHORT_TITLE_LEN = 1023
+
+
+def normalize_short_title(value, type_product: str) -> Optional[str]:
+    value = "" if value is None else str(value).strip()
+    if len(value) > MAX_SHORT_TITLE_LEN:
+        raise BadRequest(f"Короткий заголовок длиннее {MAX_SHORT_TITLE_LEN} символов")
+    return value or SHORT_TITLE_DEFAULT[type_product]
+
+
 def real_files(files: Optional[list[UploadFile]]) -> list[UploadFile]:
     return [f for f in (files or []) if f is not None and f.filename]
 
@@ -329,7 +347,8 @@ def add_product(
         tech_characteristics: Optional[UploadFile] = File(None),
     ):
     """
-    - data: json с текстовыми полями и необязательными "video", "order_url", "order_title";
+    - data: json с текстовыми полями и необязательными "video", "order_url", "order_title",
+      "short_title" (пусто — «Анализатор» у анализатора, null у реагента);
     - photo: титульное фото;
     - add_photos: любое количество дополнительных фото (поле повторяется).
     """
@@ -366,6 +385,7 @@ def add_product(
         fields["video"] = normalize_video(data_lib.get("video"))
         for field in ORDER_FIELDS:
             fields[field] = ORDER_NORMALIZERS[field](data_lib.get(field))
+        fields["short_title"] = normalize_short_title(data_lib.get("short_title"), type_product)
 
         for field in CSV_FIELDS[type_product]:
             fields[field] = csv_to_json(csv_files[field], field)
@@ -436,7 +456,7 @@ def edit_product(
     ):
     """
     Частичное редактирование товара. Меняется только то, что передано:
-    - data: json с любыми текстовыми полями товара, "video", "order_url", "order_title"
+    - data: json с любыми текстовыми полями товара, "video", "order_url", "order_title", "short_title"
       (null или "" — убрать значение);
     - photo: новое титульное фото (старое удаляется);
     - add_photo_keep: json-список уже загруженных доп. фото, которые нужно оставить,
@@ -471,7 +491,7 @@ def edit_product(
             if not isinstance(data_lib, dict):
                 raise BadRequest("Поле data должно быть json-объектом")
 
-            unknown = set(data_lib) - set(TEXT_FIELDS[type_product]) - {"video", *ORDER_FIELDS}
+            unknown = set(data_lib) - set(TEXT_FIELDS[type_product]) - {"video", "short_title", *ORDER_FIELDS}
             if unknown:
                 raise BadRequest(f"Неизвестные поля для {type_product}: {', '.join(sorted(unknown))}")
 
@@ -480,6 +500,8 @@ def edit_product(
                     updates["video"] = normalize_video(value)
                 elif field in ORDER_NORMALIZERS:
                     updates[field] = ORDER_NORMALIZERS[field](value)
+                elif field == "short_title":
+                    updates["short_title"] = normalize_short_title(value, type_product)
                 else:
                     updates[field] = "" if value is None else str(value).strip()
             if "name" in updates and not updates["name"]:

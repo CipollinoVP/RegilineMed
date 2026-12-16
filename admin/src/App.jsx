@@ -6,6 +6,7 @@ import {
   mediaUrl,
   LABELS,
   MULTILINE,
+  SHORT_TITLE_PLACEHOLDER,
   TABLE_FIELDS,
   TEXT_FIELDS,
   TYPE_LABELS,
@@ -432,7 +433,11 @@ function ProductForm({ auth, type, id, onDone, onAuthError, onCreated }) {
                 onChange={(e) => setField(field, e.target.value)}
               />
             ) : (
-              <input value={product.data[field]} onChange={(e) => setField(field, e.target.value)} />
+              <input
+                value={product.data[field]}
+                placeholder={field === "short_title" ? SHORT_TITLE_PLACEHOLDER[type] : undefined}
+                onChange={(e) => setField(field, e.target.value)}
+              />
             )}
           </label>
         ))}

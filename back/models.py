@@ -10,6 +10,7 @@ class Analyzer(Base):
     __tablename__ = "analyzer"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    short_title: Mapped[str] = mapped_column(String(1023), default="Анализатор")
     photo_path: Mapped[str] = mapped_column(String(1023))
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     announce: Mapped[str] = mapped_column(String(1023))
@@ -33,6 +34,7 @@ class Reagent(Base):
     __tablename__ = "reagent"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    short_title: Mapped[str] = mapped_column(String(1023), nullable=True)
     photo_path: Mapped[str] = mapped_column(String(1023))
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     announce: Mapped[str] = mapped_column(String(1023))
